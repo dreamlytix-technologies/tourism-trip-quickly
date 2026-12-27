@@ -8,7 +8,7 @@ test-results
 playwright-report
 next-env.d.ts
 *.tsbuildinfo
-uploads
+/uploads
 # Old copies of the code and database, with accounts and passwords in them.
-backups
+/backups
 .DS_Store
