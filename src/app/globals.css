@@ -1,0 +1,452 @@
+@import "tailwindcss";
+
+@theme static {
+  /* These names follow the mode: void is the page, frost is the text. Values here are dark mode. */
+  --color-void: #0c1033;
+  --color-abyss: #171c50;
+  --color-frost: #fff6e3;
+  --color-haze: #bdc0ea;
+  --color-ion: #8fd3ff;
+  --color-line: rgb(180 198 255 / 0.14);
+  --color-edge: rgb(180 198 255 / 0.30);
+  --color-bad: #ffb4ad;
+  /* The same in both modes. Text on them is always ink. */
+  --color-ink: #1d1747;
+  --color-marigold: #ffcb3d;
+  --color-coral: #ff7a66;
+  --color-pink: #ff8cb8;
+  --color-violet: #b5a0ff;
+  --color-sky: #7cc4ff;
+  --color-teal: #4fdac5;
+  --color-leaf: #a4e06a;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), sans-serif;
+}
+
+@layer base {
+  html[data-theme="light"] {
+    color-scheme: light;
+    --soft: 11%;
+    --color-void: #eef6ff;
+    --color-abyss: #ffffff;
+    --color-frost: #1d1747;
+    --color-haze: #544f7c;
+    --color-ion: #5230cf;
+    --color-line: rgb(15 23 42 / 0.10);
+    --color-edge: rgb(15 23 42 / 0.24);
+    --color-bad: #b3201a;
+    --surface-glass: rgb(255 255 255 / 0.78);
+    --surface-glass-strong: rgb(255 255 255 / 0.92);
+    --surface-card: #ffffff;
+    --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 14px 34px -20px rgb(15 23 42 / 0.14);
+    --shadow-hover: 0 4px 10px rgb(15 23 42 / 0.06), 0 24px 48px -22px rgb(15 23 42 / 0.22);
+    --shadow-dock: 0 20px 50px -24px rgb(15 23 42 / 0.20), 0 1px 0 rgb(255 255 255 / 0.8) inset;
+    --glow-alpha: 14%;
+  }
+
+  /* Photos and the footer stay dark in both modes. */
+  .night {
+    color-scheme: dark;
+    color: var(--color-frost);
+    background-color: var(--color-void);
+    --soft: 12%;
+    --color-void: #0c1033;
+    --color-abyss: #171c50;
+    --color-frost: #fff6e3;
+    --color-haze: #bdc0ea;
+    --color-ion: #8fd3ff;
+    --color-line: rgb(180 198 255 / 0.14);
+    --color-edge: rgb(180 198 255 / 0.30);
+    --color-bad: #ffb4ad;
+    --surface-glass: rgb(12 16 51 / 0.8);
+    --surface-glass-strong: rgb(12 16 51 / 0.92);
+    --surface-card: #171c50;
+    --shadow-card: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 18px 42px -24px rgb(0 0 0 / 0.85);
+    --shadow-hover: 0 1px 0 rgb(255 255 255 / 0.12) inset, 0 26px 56px -24px rgb(0 0 0 / 0.92);
+    --shadow-dock: 0 24px 60px -20px rgb(0 0 0 / 0.72), 0 1px 0 rgb(255 255 255 / 0.12) inset;
+    --glow-alpha: 20%;
+  }
+
+  /* Accent surface with high-contrast dark ink text. */
+  .tile {
+    color: var(--color-ink);
+    background:
+      radial-gradient(120% 100% at 100% 0%, rgb(255 255 255 / 0.35), transparent 58%),
+      linear-gradient(145deg, color-mix(in srgb, var(--tint) 94%, white), var(--tint));
+    --btn: var(--color-ink);
+    --btn-text: #ffffff;
+    --color-frost: var(--color-ink);
+    --color-haze: rgb(9 14 31 / 0.82);
+    --color-ion: var(--color-ink);
+    --color-line: rgb(9 14 31 / 0.18);
+    --color-edge: rgb(9 14 31 / 0.55);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6.5rem;
+    -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
+    background: var(--color-void);
+    --tint: var(--color-sky);
+    --soft: 12%;
+    --btn: var(--color-coral);
+    --btn-text: var(--color-ink);
+    --surface-glass: rgb(12 16 51 / 0.8);
+    --surface-glass-strong: rgb(12 16 51 / 0.92);
+    --surface-card: #171c50;
+    --shadow-card: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 18px 42px -24px rgb(0 0 0 / 0.85);
+    --shadow-hover: 0 1px 0 rgb(255 255 255 / 0.12) inset, 0 26px 56px -24px rgb(0 0 0 / 0.92);
+    --shadow-dock: 0 24px 60px -20px rgb(0 0 0 / 0.72), 0 1px 0 rgb(255 255 255 / 0.12) inset;
+    --glow-alpha: 20%;
+  }
+
+  @media (width < 48rem) {
+    html { scroll-padding-bottom: 7rem; }
+  }
+
+  body {
+    @apply font-sans text-frost antialiased;
+    font-size: 1.03125rem;
+    line-height: 1.62;
+    background:
+      radial-gradient(60rem 30rem at 12% -6%, color-mix(in srgb, var(--color-sky) 8%, transparent), transparent 70%),
+      radial-gradient(50rem 28rem at 92% 4%, color-mix(in srgb, var(--color-violet) 7%, transparent), transparent 70%),
+      var(--color-void);
+    isolation: isolate;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-sky) 35%, transparent);
+    color: var(--color-frost);
+  }
+
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  option { background: var(--color-abyss); color: var(--color-frost); }
+  :focus-visible { outline: 2px solid var(--color-ion); outline-offset: 3px; border-radius: 8px; }
+  button:not(:disabled), select { cursor: pointer; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, ::before, ::after { animation-duration: 1ms !important; animation-delay: 0s !important; transition-duration: 1ms !important; }
+  }
+}
+
+@utility wrap { width: min(100% - 2.5rem, 84rem); margin-inline: auto; }
+@utility display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.018em; line-height: 1; }
+
+@utility soft {
+  background:
+    radial-gradient(90% 80% at 100% 0%, color-mix(in srgb, var(--tint) var(--glow-alpha), transparent), transparent 62%),
+    color-mix(in srgb, var(--tint) var(--soft), var(--color-abyss));
+  border: 1px solid color-mix(in srgb, var(--tint) 22%, var(--color-line));
+  box-shadow: var(--shadow-card);
+}
+
+@utility glass {
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-dock);
+}
+
+@utility bento {
+  background:
+    radial-gradient(100% 90% at 100% 0%, color-mix(in srgb, var(--tint) var(--glow-alpha), transparent), transparent 60%),
+    var(--surface-card);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.35s ease;
+  &:hover {
+    border-color: color-mix(in srgb, var(--tint) 48%, var(--color-edge));
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+@utility dot-grid {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-frost) 16%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.9rem;
+  padding: 0.5rem 1.35rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.96875rem;
+  line-height: 1.2;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, color 0.2s ease;
+  &:active:not(:disabled) { transform: scale(0.98); }
+}
+
+@utility btn-main {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--btn) 92%, white), var(--btn));
+  color: var(--btn-text);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.28) inset, 0 10px 24px -12px color-mix(in srgb, var(--btn) 65%, transparent);
+  &:hover {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--btn) 78%, white), color-mix(in srgb, var(--btn) 92%, white));
+    transform: translateY(-1px);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 14px 30px -12px color-mix(in srgb, var(--btn) 78%, transparent);
+  }
+}
+
+@utility btn-line {
+  border: 1px solid var(--color-edge);
+  background: color-mix(in srgb, var(--color-abyss) 50%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  &:hover {
+    border-color: var(--color-frost);
+    background: color-mix(in srgb, var(--color-frost) 8%, transparent);
+    transform: translateY(-1px);
+  }
+}
+
+@utility link {
+  text-decoration: underline;
+  text-underline-offset: 0.26em;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, var(--color-ion) 65%, transparent);
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+  &:hover {
+    color: var(--color-ion);
+    text-decoration-color: var(--color-ion);
+  }
+}
+
+@utility field {
+  width: 100%;
+  min-height: 2.95rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--color-edge);
+  background: color-mix(in srgb, var(--color-void) 78%, var(--color-abyss));
+  color: var(--color-frost);
+  padding: 0.55rem 0.95rem;
+  font-size: 0.96875rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  &::placeholder { color: var(--color-haze); opacity: 1; }
+  &:hover { border-color: color-mix(in srgb, var(--color-ion) 45%, var(--color-edge)); }
+  &:focus {
+    border-color: var(--color-ion);
+    background: var(--color-abyss);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ion) 24%, transparent);
+    outline: none;
+  }
+  &[aria-invalid="true"] { border-color: var(--color-bad); }
+}
+
+@utility no-bar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+@layer components {
+  @keyframes ring { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .draw { stroke-dasharray: 1; animation: draw 2.6s cubic-bezier(0.5, 0, 0.2, 1) backwards 0.3s; }
+
+  /* Page banners: the photo settles, strips drop in, the tag swings to rest. Once, then still. */
+  @keyframes settle { from { scale: 1.09; } }
+  @keyframes strip { from { opacity: 0; translate: 0 -2.5rem; } }
+  @keyframes swing { from { rotate: 9deg; } 45% { rotate: -6deg; } 75% { rotate: 1deg; } }
+  .banner-photo { animation: settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .strip { animation: strip 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .tag { rotate: -3deg; transform-origin: 90% 10%; animation: swing 1.3s ease-out backwards; }
+
+  /* The footer's sea and plane. Still unless the footer is on screen. */
+  @keyframes drift { to { transform: translateX(-50%); } }
+  @keyframes fly { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  .shore-plane { offset-distance: 64%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .shore-wave { animation: drift 26s linear infinite; }
+    .shore-middle { animation-duration: 18s; animation-direction: reverse; }
+    .shore-front { animation-duration: 34s; }
+    .shore-plane { animation: fly 13s linear -3s infinite; }
+    .shore:not([data-moving="true"]) :is(.shore-wave, .shore-plane) { animation-play-state: paused; }
+  }
+
+  /* Tuki, the chat bot. */
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+  @keyframes hover { 50% { translate: 0 -5%; } }
+  @keyframes chat-in { from { opacity: 0; translate: 0 0.75rem; } }
+  @keyframes chat-open { from { opacity: 0; scale: 0.85; translate: 0 2rem; } }
+  @keyframes chat-dot { 30% { translate: 0 -0.35rem; } 60% { translate: 0 0; } }
+  .tuki-look { transform: translate(var(--look-x, 0), var(--look-y, 0)); transition: transform 0.18s ease-out; }
+  .tuki-eyes { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 3px #45e3ff); }
+  .tuki-plane { offset-path: path("M8 63C2 48 33 30 62 27S101 33 92 45 62 68 40 71 11 71 8 63Z"); offset-distance: 71%; }
+  .tuki[data-thinking="true"] .tuki-look { transform: translate(3px, -4px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .tuki { animation: hover 4.5s ease-in-out infinite; }
+    .tuki-eyes { animation: blink 4.8s linear infinite; }
+    .tuki[data-thinking="true"] .tuki-plane { animation: fly 1.3s linear infinite; }
+    .tuki-button:hover .tuki-plane { animation: fly 2.2s linear infinite; }
+    .chat-window { transform-origin: 90% 100%; animation: chat-open 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .chat-in { animation: chat-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    .chat-dot { animation: chat-dot 1s ease-in-out infinite; }
+  }
+
+  /* Pictures of the 3D world, one per stop, for before it loads and for the tops of other pages. */
+  .still { background: #7cc4ff center / cover; }
+  .still[data-still="0"] { background-image: url("/world/day-0.webp"); }
+  html[data-theme="dark"] .still[data-still="0"] { background-image: url("/world/night-0.webp"); }
+  .still[data-still="1"] { background-image: url("/world/day-1.webp"); }
+  html[data-theme="dark"] .still[data-still="1"] { background-image: url("/world/night-1.webp"); }
+  .still[data-still="2"] { background-image: url("/world/day-2.webp"); }
+  html[data-theme="dark"] .still[data-still="2"] { background-image: url("/world/night-2.webp"); }
+  .still[data-still="3"] { background-image: url("/world/day-3.webp"); }
+  html[data-theme="dark"] .still[data-still="3"] { background-image: url("/world/night-3.webp"); }
+  .still[data-still="4"] { background-image: url("/world/day-4.webp"); }
+  html[data-theme="dark"] .still[data-still="4"] { background-image: url("/world/night-4.webp"); }
+  .still[data-still="5"] { background-image: url("/world/day-5.webp"); }
+  html[data-theme="dark"] .still[data-still="5"] { background-image: url("/world/night-5.webp"); }
+  @media (max-width: 48rem) {
+    .still[data-still="0"] { background-image: url("/world/day-0-phone.webp"); }
+    html[data-theme="dark"] .still[data-still="0"] { background-image: url("/world/night-0-phone.webp"); }
+    .still[data-still="1"] { background-image: url("/world/day-1-phone.webp"); }
+    html[data-theme="dark"] .still[data-still="1"] { background-image: url("/world/night-1-phone.webp"); }
+    .still[data-still="2"] { background-image: url("/world/day-2-phone.webp"); }
+    html[data-theme="dark"] .still[data-still="2"] { background-image: url("/world/night-2-phone.webp"); }
+    .still[data-still="3"] { background-image: url("/world/day-3-phone.webp"); }
+    html[data-theme="dark"] .still[data-still="3"] { background-image: url("/world/night-3-phone.webp"); }
+    .still[data-still="4"] { background-image: url("/world/day-4-phone.webp"); }
+    html[data-theme="dark"] .still[data-still="4"] { background-image: url("/world/night-4-phone.webp"); }
+    .still[data-still="5"] { background-image: url("/world/day-5-phone.webp"); }
+    html[data-theme="dark"] .still[data-still="5"] { background-image: url("/world/night-5-phone.webp"); }
+  }
+
+  .prose-legal {
+    h2, h3, h4 { @apply mt-10 mb-2.5 text-xl font-semibold tracking-tight; }
+    p { @apply my-3 text-haze leading-relaxed; }
+    li { @apply my-1.5 ml-5 list-disc text-haze; }
+  }
+}
+
+/* Gallery: rows of whole photos that fill the width. --shape is width divided by height. */
+.photo-wall { --row: 7rem; display: flex; flex-wrap: wrap; gap: 0.625rem; }
+.wall-photo { flex: var(--shape) 1 calc(var(--shape) * var(--row)); aspect-ratio: var(--shape); }
+.photo-wall::after { content: ""; flex: 999 1 0; } /* keeps a short last row at its normal height */
+.wall-title { flex: 1 1 100%; }
+section + section > .wall-title { margin-top: 1.25rem; }
+@media (min-width: 40rem) {
+  .photo-wall { --row: 13.5rem; gap: 0.875rem; }
+  .wall-title { flex: 1.1 1 calc(1.1 * var(--row)); }
+  section + section > .wall-title { margin-top: 0; }
+}
+
+/* Hotels: the two ways to ask, joined into one bar with a slanted seam. */
+.hotel-bar { background: color-mix(in srgb, var(--tint) 24%, var(--color-void)); }
+.hotel-bar a { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.75rem; white-space: nowrap; transition: flex-grow 0.3s ease; }
+.hotel-bar a:focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+.hotel-rooms { flex: 1.5 1 0; padding: 0 1.5rem 0 0.75rem; background: var(--tint); color: var(--color-ink); clip-path: polygon(0 0, 100% 0, calc(100% - 1.25rem) 100%, 0 100%); }
+.hotel-call { flex: 1 1 0; padding: 0 0.75rem 0 0.25rem; }
+.hotel-arrow { transition: translate 0.3s ease; }
+@media (hover: hover) {
+  .hotel-rooms:hover { flex-grow: 2; }
+  .hotel-rooms:hover .hotel-arrow { translate: 0.375rem 0; }
+  .hotel-call:hover { flex-grow: 1.5; }
+}
+@media (prefers-reduced-motion: reduce) { .hotel-bar a, .hotel-arrow { transition: none; } }
+
+/* Offers: tickets with a stub. The two bites sit where the stub tears off: at its top edge on phones, along its left edge from 40rem. */
+.ticket { --stub: 5rem; --bite: 0.65rem; filter: drop-shadow(0 1px 1px rgb(20 10 60 / 0.14)) drop-shadow(0 10px 18px rgb(20 10 60 / 0.1)); transition: translate 0.25s ease; }
+.ticket:hover { translate: 0 -0.25rem; }
+.ticket-paper {
+  position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 1rem; background: var(--color-abyss);
+  mask: radial-gradient(circle var(--bite) at 0 calc(100% - var(--stub)), #0000 97%, #000), radial-gradient(circle var(--bite) at 100% calc(100% - var(--stub)), #0000 97%, #000); mask-composite: intersect;
+}
+.ticket-stub { display: flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 0.75rem; height: var(--stub); padding: 0 1rem; border-top: 2px dashed rgb(20 10 60 / 0.45); background: var(--tint); color: var(--color-ink); text-align: center; }
+@media (min-width: 40rem) {
+  .ticket { --stub: 7.5rem; }
+  .ticket-paper { flex-direction: row; mask-image: radial-gradient(circle var(--bite) at calc(100% - var(--stub)) 0, #0000 97%, #000), radial-gradient(circle var(--bite) at calc(100% - var(--stub)) 100%, #0000 97%, #000); }
+  .ticket-stub { flex-direction: column; gap: 0.4rem; width: var(--stub); height: auto; padding: 1rem 0.75rem; border-top: 0; border-left: 2px dashed rgb(20 10 60 / 0.45); }
+}
+@media (min-width: 64rem) { .ticket-big { --stub: 14rem; --bite: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .ticket { transition: none; } }
+
+/* About: the company's years as a flight path that climbs from the first year at the bottom to the latest at the top. On phones the path runs down the left; from 48rem down the middle, with events on both sides. */
+.timeline { --path: 1.5rem; position: relative; isolation: isolate; view-timeline: --story block; }
+.timeline::before, .timeline::after { content: ""; position: absolute; z-index: -1; top: 1rem; bottom: 0.5rem; left: calc(var(--path) - 1.5px); width: 3px; border-radius: 4px; background: var(--color-edge); }
+.timeline::after { background: linear-gradient(var(--color-coral), var(--color-sky) 8%, var(--color-pink) 30%, var(--color-teal) 50%, var(--color-violet) 70%, var(--color-marigold) 85%); transform-origin: top; }
+.timeline-year { position: relative; display: flex; align-items: center; gap: 0.75rem; padding-bottom: 0.625rem; }
+.timeline-year h3 { flex-shrink: 0; margin-left: calc(var(--path) - 1.5rem); }
+.timeline-event { position: relative; padding-left: 3rem; }
+.timeline-event + .timeline-event { margin-top: 0.5rem; }
+.timeline-event::before { content: ""; position: absolute; top: 50%; left: var(--path); width: calc(3rem - var(--path)); height: 2px; translate: 0 -50%; background: var(--tint); }
+.timeline-event::after { content: ""; position: absolute; top: 50%; left: var(--path); width: 0.875rem; height: 0.875rem; translate: -50% -50%; border: 3px solid var(--tint); border-radius: 50%; background: var(--color-void); }
+.timeline-end { margin: 0 0 0.5rem calc(var(--path) - 1.125rem); }
+.timeline-start { display: block; width: 1rem; height: 1rem; margin-left: calc(var(--path) - 0.5rem); border-radius: 50%; background: var(--color-marigold); }
+@media (min-width: 48rem) {
+  .timeline { --path: 50%; }
+  /* The year sits on the path, with its line of text on the side the first event leaves free. */
+  .timeline-year { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .timeline-year h3 { grid-area: 1 / 2; margin: 0; }
+  .timeline-year p { grid-area: 1 / 3; }
+  .timeline-year[data-side="left"] p { grid-area: 1 / 1; text-align: right; }
+  .timeline-event { width: 50%; padding: 0 2rem 0 0; }
+  .timeline-event[data-side="right"] { margin-left: 50%; padding: 0 0 0 2rem; }
+  .timeline-event + .timeline-event { margin-top: -2.5rem; }
+  .timeline-event::before { left: auto; right: 0; width: 2rem; }
+  .timeline-event::after { left: 100%; }
+  .timeline-event[data-side="right"]::before { right: auto; left: 0; }
+  .timeline-event[data-side="right"]::after { left: 0; }
+}
+/* The path fills in as the page scrolls. Where a browser can't do that, or movement is turned off, it is simply full. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .timeline::after { animation: fly-down linear both; animation-timeline: --story; animation-range: entry 40% exit 10%; }
+    @keyframes fly-down { from { scale: 1 0; } to { scale: 1 1; } }
+  }
+}
+
+/* The list under a dropdown opens downwards from its box. */
+.dropdown-list { transform-origin: top; animation: list-open 0.16s ease-out; }
+@keyframes list-open { from { opacity: 0; scale: 1 0.94; translate: 0 -0.25rem; } }
+@media (prefers-reduced-motion: reduce) { .dropdown-list { animation: none; } }
+
+/* Home: the aeroplane window that shows the featured tours. */
+.cabin-window { padding: 0.875rem; border-radius: 42% / 32%; background: linear-gradient(160deg, #fff, #e3e8f3 55%, #c3cce0); box-shadow: 0 34px 60px -24px rgb(10 10 50 / 0.75), inset 0 2px 3px #fff, inset 0 -5px 10px rgb(60 70 120 / 0.28); }
+.cabin-glass { position: relative; isolation: isolate; overflow: hidden; height: 28.5rem; border-radius: 41% / 31%; background: #0c1033; }
+.cabin-glass > * { min-height: 0; isolation: isolate; }
+/* The rim's shadow on the glass, and a soft shine across it. */
+.cabin-glass::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; background: linear-gradient(118deg, rgb(255 255 255 / 0.2) 0 16%, transparent 16.5% 21%, rgb(255 255 255 / 0.1) 21.5% 25%, transparent 25.5%); box-shadow: inset 0 7px 16px rgb(5 5 30 / 0.6), inset 0 0 0 2px rgb(5 5 30 / 0.22); }
+.cabin-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; translate: 0 -101%; background: linear-gradient(to top, #aeb8cf 0 0.35rem, transparent 0.35rem), radial-gradient(3.5rem 0.4rem at 50% calc(100% - 1.6rem), #9aa6c2 60%, transparent 62%), repeating-linear-gradient(#f4f6fb 0 1.1rem, #dfe5f0 1.1rem 1.2rem); animation: shade 0.5s cubic-bezier(0.6, 0, 0.3, 1); }
+@keyframes shade { 0% { translate: 0 -101%; } 36%, 46% { translate: 0 0; } 100% { translate: 0 -101%; } }
+@media (prefers-reduced-motion: reduce) { .cabin-shade { display: none; } }
+
+/* About: who runs the company, as a chart. Branches sit in rows of 2, 4 or 6, so the line down the middle always runs between two cards. */
+.chart { --wire: 2px solid var(--color-edge); --drop: 1.75rem; --gap: 0.75rem; --row: 2; }
+.chart-leaders { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); max-width: 52rem; margin: calc(var(--drop) + 0.75rem) auto 0; padding: var(--drop) 0; }
+/* A line down from the director, across the three leaders, and across again below them. */
+.chart-leaders::before { content: ""; position: absolute; top: calc(var(--drop) * -1); left: 50%; height: var(--drop); border-left: var(--wire); translate: -50% 0; }
+.chart-leaders > li { position: relative; padding: 0.5rem 0.375rem; }
+.chart-leaders > li::before, .chart-leaders > li::after { content: ""; position: absolute; left: 0; right: 0; height: var(--drop); }
+.chart-leaders > li::before { bottom: 100%; border-top: var(--wire); background: linear-gradient(var(--color-edge), var(--color-edge)) center / 2px 100% no-repeat; }
+.chart-leaders > li::after { top: 100%; border-bottom: var(--wire); background: linear-gradient(var(--color-edge), var(--color-edge)) center / 2px 100% no-repeat; }
+.chart-leaders > li:first-child::before, .chart-leaders > li:first-child::after { left: calc(50% - 1px); background-position: left; }
+.chart-leaders > li:last-child::before, .chart-leaders > li:last-child::after { right: calc(50% - 1px); background-position: right; }
+.chart-branches { position: relative; display: flex; flex-wrap: wrap; justify-content: center; padding-top: var(--drop); }
+.chart-branches::before { content: ""; position: absolute; top: 0; left: 50%; height: var(--drop); border-left: var(--wire); translate: -50% 0; }
+.chart-branches > li { position: relative; width: calc(100% / var(--row)); padding: var(--drop) calc(var(--gap) / 2) 0.75rem; }
+.chart-branches > li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--drop); border-top: var(--wire); background: linear-gradient(var(--color-edge), var(--color-edge)) center / 2px 100% no-repeat; }
+/* The line on to the next row, on the inner edge of the card left of the middle. Rows are told apart by the sizes below. */
+.chart-branches > li::after { content: none; position: absolute; top: 0; bottom: 0; right: -1px; border-left: var(--wire); }
+@media (width < 48rem) {
+  .chart-branches > li:nth-child(2n+1)::before { left: calc(50% - 1px); background-position: left; }
+  .chart-branches > li:nth-child(2n)::before { right: calc(50% - 1px); background-position: right; }
+  .chart-branches > li:nth-child(2n+1):has(~ li:nth-child(2n+1))::after { content: ""; }
+}
+@media (48rem <= width < 80rem) {
+  .chart { --row: 4; }
+  .chart-branches > li:nth-child(4n+1)::before { left: calc(50% - 1px); background-position: left; }
+  .chart-branches > li:nth-child(4n)::before, .chart-branches > li:last-child::before { right: calc(50% - 1px); background-position: right; }
+  .chart-branches > li:nth-child(4n+2):has(~ li:nth-child(4n+1))::after { content: ""; }
+}
+@media (width >= 80rem) {
+  .chart { --row: 6; --gap: 1rem; }
+  .chart-branches > li:nth-child(6n+1)::before { left: calc(50% - 1px); background-position: left; }
+  .chart-branches > li:nth-child(6n)::before, .chart-branches > li:last-child::before { right: calc(50% - 1px); background-position: right; }
+  .chart-branches > li:nth-child(6n+3):has(~ li:nth-child(6n+1))::after { content: ""; }
+}

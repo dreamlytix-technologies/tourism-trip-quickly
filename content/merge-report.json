@@ -1,0 +1,67 @@
+[
+ {
+  "newSlug": "goa-5d",
+  "kept": "goa",
+  "dropped": [
+   "goa-3"
+  ]
+ },
+ {
+  "newSlug": "andaman-7d",
+  "kept": "andaman-5",
+  "dropped": [
+   "andaman"
+  ]
+ },
+ {
+  "newSlug": "shimla-manali-6d",
+  "kept": "shimla-manali-5",
+  "dropped": [
+   "shimla-manali-3",
+   "shimla-manali"
+  ]
+ },
+ {
+  "newSlug": "kashmir-vaishno-devi-13d",
+  "kept": "kashmir-6",
+  "dropped": [
+   "kashmir-vaishnodevi"
+  ]
+ },
+ {
+  "newSlug": "goa-9d",
+  "kept": "goa-7",
+  "dropped": [
+   "goa-2"
+  ]
+ },
+ {
+  "newSlug": "kerala-10d",
+  "kept": "kerala-4",
+  "dropped": [
+   "kerala-2"
+  ]
+ },
+ {
+  "newSlug": "andaman-6d",
+  "kept": "andaman-6",
+  "dropped": [
+   "andaman-3",
+   "andaman-2"
+  ]
+ },
+ {
+  "newSlug": "agra-mathura-vrindavan-4d",
+  "kept": "agra-mathura-vrindavan-4d-3n",
+  "dropped": [
+   "mathura-vrindavan"
+  ]
+ },
+ {
+  "newSlug": "delhi-agra-vrindavan-6d",
+  "kept": "delhi-agra-vrindavan",
+  "dropped": [
+   "delhi-agra-mathura-vrindavan"
+  ]
+ }
+]

@@ -1,0 +1,14 @@
+node_modules
+.next
+.cache
+.pgdata
+.env
+.env.local
+test-results
+playwright-report
+next-env.d.ts
+*.tsbuildinfo
+uploads
+# Old copies of the code and database, with accounts and passwords in them.
+backups
+.DS_Store

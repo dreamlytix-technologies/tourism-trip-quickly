@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2. Big picture</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@500..900&family=Barlow:wght@400;500;600&display=swap"><script src="shared.js"></script><script src="data.js"></script>
+<style>
+:root{--bg:#fff;--ink:#0a0a0a;--soft:#555;--line:#0a0a0a}[data-mode=dark]{--bg:#000;--ink:#fff;--soft:#b5b5b5;--line:#fff}
+*{box-sizing:border-box;margin:0}body{font:400 18px/1.45 Barlow,system-ui;background:var(--bg);color:var(--ink);transition:background .4s}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid #ff3d00;outline-offset:-5px}
+header{position:absolute;inset:0 0 auto;z-index:5;color:#fff;display:flex;align-items:center;gap:34px;padding:22px 32px;background:linear-gradient(#000a,transparent)}
+.logo{font:800 30px/1 "Big Shoulders";margin-right:auto}.sw{display:flex}.sw button{font:700 24px/1 "Big Shoulders";padding:12px 18px;border-bottom:4px solid #fff5}.sw [aria-pressed=true]{border-color:#ff3d00}header a,header .x{font-weight:600}
+.panels{display:flex;height:100svh;overflow:hidden;background:#000}
+.p{position:relative;flex:1;overflow:hidden;color:#fff;transition:flex .8s cubic-bezier(.2,.8,.2,1);text-align:left;min-width:0;cursor:pointer;border-right:2px solid #000}
+.p img{position:absolute;left:50%;top:0;height:100%;width:max(100%,66vw);max-width:none;translate:-50% 0;object-fit:cover;transition:filter .6s,scale 1.4s;filter:saturate(.55) brightness(.62)}
+.p.on{flex:7}.p.on img{filter:none;scale:1.04}.p:hover:not(.on) img{filter:saturate(1) brightness(.85)}
+.p:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#000d)}
+.v{position:absolute;z-index:2;left:50%;bottom:96px;writing-mode:vertical-rl;rotate:180deg;translate:-50% 0;font:800 clamp(28px,3vw,46px)/1 "Big Shoulders";white-space:nowrap;transition:opacity .3s}.on .v{opacity:0}
+.f{position:absolute;z-index:2;left:36px;bottom:92px;width:min(60vw,900px);opacity:0;translate:40px 0;transition:.5s;pointer-events:none}.on .f{opacity:1;translate:0;transition-delay:.3s;pointer-events:auto}
+.f h2{font:900 clamp(80px,13.5vw,230px)/.8 "Big Shoulders";letter-spacing:-.02em;white-space:nowrap}.f p{font-size:21px;margin-top:22px;max-width:38ch}.f .r{display:flex;gap:28px;align-items:center;margin-top:20px}.f b{font:800 50px/1 "Big Shoulders"}
+.cta{background:#ff3d00;color:#000;font-weight:600;padding:16px 26px;font-size:19px}
+.bar{position:absolute;z-index:3;left:0;bottom:0;height:7px;background:#ff3d00;width:0}.on .bar{animation:b 7s linear forwards}@keyframes b{to{width:100%}}
+.big{padding:110px 32px 60px}.big h3{font:900 clamp(52px,8vw,130px)/.86 "Big Shoulders";max-width:13ch}.rows{margin-top:56px;border-top:4px solid var(--line)}
+.rw{position:relative;display:grid;grid-template-columns:1fr auto auto;gap:36px;align-items:center;padding:14px 0;border-bottom:4px solid var(--line);overflow:hidden;isolation:isolate}
+.rw span{font:800 clamp(40px,6.4vw,104px)/1 "Big Shoulders"}.rw em{font-style:normal;color:var(--soft);font-size:20px}.rw i{font:800 clamp(28px,3.4vw,54px)/1 "Big Shoulders"}
+.rw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;clip-path:inset(50% 0);transition:clip-path .45s cubic-bezier(.2,.8,.2,1);filter:brightness(.55)}
+.rw:is(:hover,:focus-visible) img,.rw.s img{clip-path:inset(0)}.rw:is(:hover,:focus-visible),.rw.s{color:#fff}.rw:is(:hover,:focus-visible) em,.rw.s em{color:#fff}.rw span,.rw em,.rw i{transition:translate .4s}.rw:hover span,.rw.s span{translate:24px 0}
+.ft{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:60px 0 110px;padding:0 32px}.ft a{background:#ff3d00;color:#000;padding:30px;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;font-size:20px}.ft a:nth-child(2){background:#ffd400}.ft a:nth-child(3){background:#00c2ff}.ft strong{font:900 clamp(38px,4.6vw,74px)/.88 "Big Shoulders"}
+@media(max-width:800px){header{flex-wrap:wrap;gap:8px 18px;padding:14px 18px}header>a:not(.logo){display:none}.sw{order:3;width:100%}.sw button{flex:1}.panels{flex-direction:column}.p{border-right:0;border-bottom:2px solid #000}.p img{width:100%}.p.on{flex:9}.v{writing-mode:initial;rotate:0deg;left:18px;translate:0;bottom:50%;transform:translateY(50%);font-size:26px}.f{left:18px;bottom:22px;width:calc(100% - 36px)}.f h2{font-size:21vw;white-space:normal}.p:last-child{padding-bottom:64px}.p.on:last-child .f{bottom:80px}.big,.ft{padding-inline:18px}.ft{grid-template-columns:1fr}.rw{grid-template-columns:1fr auto}.rw em{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<header><a class="logo" href="#">Trip Quickly</a><div class="sw" role="group" aria-label="Where"><button data-r="d" aria-pressed="true">Domestic</button><button data-r="i" aria-pressed="false">International</button></div><a href="#">Offers</a><a href="#">Hotels</a><a href="#">Branches</a><button class="x" data-toggle>Light or dark</button></header>
+<main><section class="panels" id="ps" aria-label="Featured tours"></section>
+<section class="big"><h3>What will you spend?</h3><div class="rows" id="rs"></div></section>
+<section class="ft"><a href="#"><strong>Puja specials</strong><span>13 tours at reduced prices around Durga Puja</span></a><a href="#"><strong>Stay in Kashmir</strong><span>11 hotels in Srinagar and Pahalgam, from ₹1,800 a night</span></a><a href="#"><strong>Come and talk</strong><span>12 branches in West Bengal and Bangladesh</span></a></section></main>
+<script>
+const R={d:["kashmir-10d","leh-ladakh-14d","kerala-10d","andaman-7d","rajasthan-11d","kedarnath-9d"],i:["bali-6d","dubai-5d","thailand-5d","vietnam-5d","maldives-5d","sri-lanka-6d"]},ps=document.getElementById("ps");
+function show(r){ps.innerHTML=R[r].map((s,i)=>{const t=T[s];return `<div class="p${i?"":" on"}" tabindex="0" role="group" aria-label="${t.name}"><img src="${t.img}" alt=""><span class="v" aria-hidden="true">${t.name}</span><div class="f"><h2>${t.name}</h2><p>${t.days} days. ${t.train?"Train from Kolkata included.":"Getting there is extra."} ${t.stops.slice(0,4).join(", ")}.</p><div class="r"><b>${t.price}</b><a class="cta" href="#">See this tour</a></div></div><div class="bar"></div></div>`}).join("");
+document.querySelectorAll("[data-r]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===r))}
+const on=p=>{if(p&&!p.classList.contains("on")){ps.querySelector(".on")?.classList.remove("on");p.classList.add("on")}};
+ps.addEventListener("pointerover",e=>{if(e.pointerType==="mouse")on(e.target.closest(".p"))});ps.addEventListener("click",e=>on(e.target.closest(".p")));ps.addEventListener("focusin",e=>on(e.target.closest(".p")));
+ps.addEventListener("animationend",e=>{const p=e.target.closest(".p");on(p.nextElementSibling||ps.firstElementChild)});
+document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>show(b.dataset.r));show("d");
+document.getElementById("rs").innerHTML=[["Under ₹5,000","sundarbans-3d"],["Under ₹10,000","darjeeling-3d"],["Under ₹20,000","goa-9d"],["Under ₹30,000","spiti-valley-14d"],["Under ₹50,000","bali-6d"],["Go big","europe-9d"]].map(([l,s],i)=>`<a class="rw${i===2?" s":""}" href="#"><img loading="lazy" src="${T[s].img}" alt=""><span>${l}</span><em>${T[s].name}, ${T[s].days} days</em><i>${T[s].price}</i></a>`).join("");
+document.getElementById("rs").addEventListener("pointerenter",()=>document.querySelector(".rw.s")?.classList.remove("s"));
+</script></html>
