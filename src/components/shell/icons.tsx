@@ -32,3 +32,6 @@ export const UserPlus = ({ className }: P) => <svg {...base} className={classNam
 export const Briefcase = ({ className }: P) => <svg {...base} className={className}><rect x="3" y="7.5" width="18" height="12.5" rx="2.5" /><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M3 12.5h18" /></svg>;
 export const LogOut = ({ className }: P) => <svg {...base} className={className}><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9" /></svg>;
 export const Info = ({ className }: P) => <svg {...base} className={className}><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.01" /></svg>;
+export const GiftBox = ({ className }: P) => <svg {...base} className={className}><path d="M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20M12 7.5S10.8 3 8.3 3a2.2 2.2 0 0 0 0 4.5H12Zm0 0S13.2 3 15.7 3a2.2 2.2 0 0 1 0 4.5H12Z" /></svg>;
+export const Trophy = ({ className }: P) => <svg {...base} className={className}><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0zM7.5 5.5H4.2c0 3 1.3 4.7 3.6 5M16.5 5.5h3.3c0 3-1.3 4.7-3.6 5M12 14v3.5M8.5 20.5h7M10 20.5c0-1.8.7-3 2-3s2 1.2 2 3" /></svg>;
+export const Bag = ({ className }: P) => <svg {...base} className={className}><rect x="6" y="8" width="12" height="11.5" rx="2" fill="currentColor" /><path d="M9.5 8V3h5v5M8.5 19.5V21M15.5 19.5V21" /></svg>;

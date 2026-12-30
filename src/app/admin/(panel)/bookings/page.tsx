@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Card, Contact, DataTable, Message, None, RowForm, Tabs, Title, When } from "@/components/admin/parts";
+import { Badge, Card, Contact, DataTable, Message, None, RowForm, Tabs, Title, When } from "@/components/admin/parts";
 import { db } from "@/db/client";
 import { pageFor } from "@/lib/admin/access";
 import { isBookingStatus, listBookings, STATUS_NAME } from "@/lib/admin/bookings";
+import { prizesOf } from "@/lib/admin/winners";
 import { bookingNumber } from "@/lib/booking";
 import { longDate } from "@/lib/dates";
 import { plural, rupees } from "@/lib/format";
@@ -18,6 +19,7 @@ export default async function Bookings({ searchParams }: PageProps<"/admin/booki
   await pageFor();
   const p = await searchParams, status = isBookingStatus(p.status) ? p.status : "requested";
   const list = await listBookings(db(), { status, page: Math.min(10_000, Number(p.page) || 1) });
+  const prizes = await prizesOf(db(), list.rows.map((b) => b.id));
   const to = (page: number) => `/admin/bookings?${new URLSearchParams({ status, page: String(page) })}`;
   return (
     <>
@@ -31,7 +33,7 @@ export default async function Bookings({ searchParams }: PageProps<"/admin/booki
           cells: {
             "Booking & branch": <><strong className="font-semibold whitespace-nowrap">{n}</strong><span className="block text-haze"><When at={b.createdAt} /></span><span className="block">{b.branch ? <strong className="font-semibold break-words">{b.branch}</strong> : <None>No branch chosen</None>}</span></>,
             Traveller: <Contact name={b.name} phone={b.phone} email={b.email} />,
-            Tour: <><strong className="font-semibold break-words">{b.tourTitle}</strong><span className="block text-haze">{plural(b.days, "day")}, {plural(b.travellers, "person", "people")}</span></>,
+            Tour: <><strong className="font-semibold break-words">{b.tourTitle}</strong><span className="block text-haze">{plural(b.days, "day")}, {plural(b.travellers, "person", "people")}</span>{prizes.filter((w) => w.bookingId === b.id).map((w) => <Link key={w.id} href={`/admin/winners?list=${w.givenAt ? "given" : "waiting"}`} className="mt-1.5 block w-fit rounded-full"><Badge tone={w.givenAt ? "off" : "wait"}>{w.kind === "gift" ? "Gift" : "Lucky draw"}{w.givenAt ? ", given" : " to give"}</Badge></Link>)}</>,
             "Date & price": (
               <>
                 <strong className="font-semibold whitespace-nowrap">{longDate(b.departOn)}</strong>{b.dateOpen && <span className="block text-haze">Our departure</span>}

@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { cancelBooking } from "@/app/account/actions";
 import { AdminForm } from "@/components/admin/form";
-import { ArrowUpRight, Check, Phone } from "@/components/shell/icons";
+import { ArrowUpRight, Check, GiftBox, Phone, Trophy } from "@/components/shell/icons";
+import type { prizesOf } from "@/lib/admin/winners";
 import { bookingNumber, type bookingsOf } from "@/lib/booking";
 import { longDate, todayInIndia } from "@/lib/dates";
 import { plural, rupees } from "@/lib/format";
@@ -20,7 +21,7 @@ const NEXT = {
 type Booking = Awaited<ReturnType<typeof bookingsOf>>[number];
 
 /** One booking on the My bookings page. `tour` is the tour as it is on the site today, or null if it is no longer sold. */
-export function MyBooking({ booking: b, tour, branches, today }: { booking: Booking; tour: Tour | null; branches: Awaited<ReturnType<typeof getBranches>>; today: string }) {
+export function MyBooking({ booking: b, tour, branches, prizes, today }: { booking: Booking; tour: Tour | null; branches: Awaited<ReturnType<typeof getBranches>>; prizes: Awaited<ReturnType<typeof prizesOf>>; today: string }) {
   const state = tripState(b, today), number = bookingNumber(b.id), bookedOn = todayInIndia(b.createdAt), live = state === "asked" || state === "ready" || state === "now";
   const total = b.pricePaise === null ? null : b.pricePaise * b.travellers, office = branches.find((x) => x.name === b.branch)?.phones[0]?.number ?? SITE.phone;
   const facts: [string, React.ReactNode, React.ReactNode?][] = [
@@ -41,6 +42,14 @@ export function MyBooking({ booking: b, tour, branches, today }: { booking: Book
           <span className="rounded-full bg-(--tint) px-3 py-1 text-sm font-semibold text-ink">{TRIP_STATE[state]}</span>
         </div>
         <p className="mt-1.5 text-haze">{NEXT[state]}</p>
+        {state !== "cancelled" && prizes.map((w) => {
+          const Icon = w.kind === "gift" ? GiftBox : Trophy;
+          return (
+            <p key={w.id} style={tint("marigold")} className="tile mt-4 flex items-start gap-3 rounded-xl p-3.5">
+              <Icon className="mt-0.5 size-6 shrink-0" /><span className="min-w-0 break-words"><strong className="font-semibold">{w.kind === "gift" ? "Your gift" : "You won the lucky draw"}: {w.prize}</strong><span className="block text-sm">{w.givenAt ? `Given to you on ${longDate(todayInIndia(w.givenAt))}.` : w.kind === "gift" ? `Ask for it at ${b.branch ? `the ${b.branch} branch` : "our office"}. Carry your booking number.` : "We will call you about it."}</span></span>
+            </p>
+          );
+        })}
         <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-3">
           {facts.map(([k, v, more]) => <div key={k} className="min-w-0"><dt className="text-sm text-haze">{k}</dt><dd className="break-words"><span className="font-semibold tabular-nums">{v}</span>{more && <span className="block text-sm text-haze">{more}</span>}</dd></div>)}
         </dl>

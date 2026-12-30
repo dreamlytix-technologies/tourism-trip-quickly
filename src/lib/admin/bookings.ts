@@ -5,6 +5,7 @@ import type { BookingStatus } from "../booking";
 import { record } from "./audit";
 import { optional } from "./fields";
 import { Refused, type Db, type Person } from "./types";
+import { syncWinners } from "./winners";
 
 export const STATUS_NAME: Record<BookingStatus, string> = { requested: "To confirm", confirmed: "Confirmed", cancelled: "Cancelled" };
 export const isBookingStatus = (v: unknown): v is BookingStatus => typeof v === "string" && Object.hasOwn(STATUS_NAME, v);
@@ -29,6 +30,7 @@ export async function saveBookingState(db: Db, who: Person, id: number, form: Fo
     const status = to ?? old.status;
     if (old.status === status && old.note === note) return;
     await tx.update(booking).set({ status, note }).where(eq(booking.id, id));
+    if (old.status !== status && (old.status === "confirmed" || status === "confirmed")) await syncWinners(tx);
     // The customer's name and number stay out of the log.
     if (old.status !== status) await record(tx, who, "bookings", `Moved booking TQ${1000 + id} to ${STATUS_NAME[status]}`, { link: `/admin/bookings?status=${status}` });
   });

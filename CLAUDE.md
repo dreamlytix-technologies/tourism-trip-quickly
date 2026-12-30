@@ -49,7 +49,7 @@ After a `git pull`: `pnpm install`, then `pnpm db:setup` with the database runni
 ## Rules
 
 - Travellers log in with a mobile number and a code, staff with email and password. Both are popups. `/admin` without a login leads to the home page.
-- Office staff see only Enquiries, Bookings and Tours. Admins see everything. Every server action checks this itself.
+- Office staff see only Enquiries, Bookings, Tours and Winners. Admins see everything. Every server action checks this itself.
 - Money is stored in paise, as whole numbers. "Today" means today in India (`src/lib/dates.ts`).
 - `OTP_ON_SCREEN` and `REVIEWS_SAMPLE` are for testing and work only on localhost. Keep that guard: invented reviews must never reach the public.
 - No SMS service is connected yet, so travellers cannot log in on a public address.

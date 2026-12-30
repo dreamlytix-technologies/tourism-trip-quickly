@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Prime } from "@/components/offers/prime";
 import { Header } from "@/components/shell/header";
 import { ArrowUpRight, Check } from "@/components/shell/icons";
 import { MyBooking } from "@/components/tour/my-booking";
 import { db } from "@/db/client";
 import { bookingNumber, bookingsOf } from "@/lib/booking";
 import { todayInIndia } from "@/lib/dates";
+import { prizesOf } from "@/lib/admin/winners";
 import { getBranches, getTour } from "@/lib/queries";
 import { showPhone } from "@/lib/site";
 import { tint } from "@/lib/tints";
@@ -19,7 +21,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
   const who = await currentTraveller();
   if (!who) redirect("/?login=in");
   const list = await bookingsOf(db(), who.id), booked = Number((await searchParams).booked), fresh = list.find((b) => b.id === booked && b.status === "requested");
-  const today = todayInIndia(), slugs = [...new Set(list.map((b) => b.tourSlug))], branches = await getBranches();
+  const today = todayInIndia(), slugs = [...new Set(list.map((b) => b.tourSlug))], [branches, prizes] = await Promise.all([getBranches(), prizesOf(db(), list.map((b) => b.id))]);
   const tours = new Map(await Promise.all(slugs.map(async (slug) => [slug, await getTour(slug)] as const)));
   const is = (b: (typeof list)[number], ...states: ReturnType<typeof tripState>[]) => states.includes(tripState(b, today));
   // The next trip comes first; finished ones run from the latest back.
@@ -47,10 +49,11 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
           groups.map(([title, items]) => items.length > 0 && (
             <section key={title} className="mt-9">
               <h2 className="display mb-4 text-2xl md:text-3xl">{title}</h2>
-              <ul className="grid grid-cols-1 gap-4">{items.map((b) => <MyBooking key={b.id} booking={b} tour={tours.get(b.tourSlug) ?? null} branches={branches} today={today} />)}</ul>
+              <ul className="grid grid-cols-1 gap-4">{items.map((b) => <MyBooking key={b.id} booking={b} tour={tours.get(b.tourSlug) ?? null} branches={branches} prizes={prizes.filter((w) => w.bookingId === b.id)} today={today} />)}</ul>
             </section>
           ))
         )}
+        <section aria-labelledby="prime" className="mt-9"><Prime done={list.filter((b) => is(b, "done")).length} /></section>
         {list.length > 0 && <Link href="/domestic" className="btn btn-main mt-7">Find another tour<ArrowUpRight /></Link>}
       </main>
     </>

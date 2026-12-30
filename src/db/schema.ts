@@ -57,6 +57,17 @@ export const offer = pgTable("offer", {
   startsOn: date(),
   endsOn: date(),
   tourSlugs: jsonb().$type<string[]>().notNull(),
+  /** A gift that comes with a booking, such as "Trolley bag". Empty when there is none. */
+  gift: text(),
+  /** Only the first so many confirmed bookings get it. Empty means every booking. */
+  giftPlaces: integer(),
+  /** Gifts handed to people who are not on the Winners page. Everyone on that page is counted by itself. */
+  giftGiven: integer().notNull().default(0),
+  /** The smallest booking that gets it, for everyone in it together. */
+  giftMinPaise: integer(),
+  /** What the winners of a lucky draw get, and how many can win. Both empty when there is no draw. */
+  drawPrize: text(),
+  drawPlaces: integer(),
 });
 
 export const hotel = pgTable("hotel", {
@@ -209,6 +220,28 @@ export const booking = pgTable("booking", {
   status: bookingStatus().notNull().default("requested"),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index().on(t.userId), index().on(t.tourId, t.departOn), index().on(t.status, t.createdAt)]);
+
+/**
+ * Someone who won an offer's gift, or its lucky draw. The name, tour and prize are copied, so the list stays right when the offer or the booking changes.
+ * The offer is known by its web name, because reloading the content gives offers new numbers.
+ */
+export const winner = pgTable("winner", {
+  id: serial().primaryKey(),
+  offerSlug: text().notNull(),
+  offerTitle: text().notNull(),
+  kind: text().$type<"gift" | "draw">().notNull(),
+  prize: text().notNull(),
+  /** Empty for someone who booked at a branch and was added by hand. */
+  bookingId: integer(),
+  name: text().notNull(),
+  phone: text().notNull(),
+  branch: text(),
+  tourTitle: text(),
+  /** When it was handed over, and by whom. */
+  givenAt: timestamp({ withTimezone: true }),
+  givenBy: text(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex().on(t.kind, t.offerSlug, t.bookingId), index().on(t.bookingId), index().on(t.givenAt)]);
 
 /** Who looks after a trip: one tour leaving on one day. No link to the tour table, because reloading the content empties it. */
 export const tripStaff = pgTable("trip_staff", {

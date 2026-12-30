@@ -226,6 +226,18 @@ test("the home banner shows the newest offer, and its tours and button work", as
   if (id) await expect(page.locator(`[id="${id}"]`)).toBeInViewport();
 });
 
+test("the home page and Offers show the ten tours to a free one, and a running gift with its time left", async ({ page }) => {
+  for (const path of ["/", "/offers"]) {
+    await page.goto(path);
+    await expect(page.getByRole("list", { name: "Ten tours to collect" }).getByRole("listitem")).toHaveCount(10);
+    const gift = page.locator("[id^=gift-]");
+    if (!(await gift.count())) continue; // Gifts come and go with the offers in the admin panel.
+    await expect(gift.first()).toBeVisible();
+    const days = page.getByText("days", { exact: true });
+    if (await days.count()) await expect(days.first().locator("..")).toHaveText(/^\d+days$/);
+  }
+});
+
 test("there is no tours page: searches show on Domestic and International", async ({ page }) => {
   await page.goto("/tours");
   await expect(page).toHaveURL(/\/domestic$/);

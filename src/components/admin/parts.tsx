@@ -6,7 +6,7 @@ import { dial } from "@/lib/admin/enquiries";
 import { tint, type Tint } from "@/lib/tints";
 /** The lists on a page, each with its count. They sit in the coloured band, so the data starts high on the screen. */
 export const Tabs = ({ label, items }: { label: string; items: { href: string; name: string; count: number; color: Tint; on: boolean }[] }) => (
-  <nav aria-label={label} className={`grid w-full gap-1 rounded-2xl bg-abyss p-1.5 shadow-(--shadow-card) sm:flex sm:w-auto ${items.length === 4 ? "grid-cols-2" : "grid-cols-[repeat(3,auto)]"}`}>
+  <nav aria-label={label} className={`grid w-full gap-1 rounded-2xl bg-abyss p-1.5 shadow-(--shadow-card) sm:flex sm:w-auto ${items.length % 2 === 0 ? "grid-cols-2" : "grid-cols-[repeat(3,auto)]"}`}>
     {items.map((t) => (
       <Link key={t.href} href={t.href} aria-current={t.on ? "page" : undefined} style={tint(t.color)}
         className="group/tab flex min-h-11 items-center justify-center gap-x-2 rounded-xl px-1 text-sm font-semibold whitespace-nowrap text-haze max-[23rem]:flex-col max-[23rem]:py-1.5 transition-colors hover:bg-(--tint)/25 hover:text-frost aria-[current]:bg-(--tint) aria-[current]:text-ink sm:px-4 sm:text-[0.9375rem]">

@@ -1,4 +1,4 @@
-import { Building, Calendar, Compass, GlobeIcon, Mail, Pin, Sparkle } from "@/components/shell/icons";
+import { Building, Calendar, Compass, GlobeIcon, Mail, Pin, Sparkle, Trophy } from "@/components/shell/icons";
 import type { Tint } from "@/lib/tints";
 
 const base = { width: "1.2em", height: "1.2em", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.85, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
@@ -11,6 +11,7 @@ export const SECTIONS: Record<string, { icon: React.ComponentType; tint: Tint; v
   "/admin": { icon: Mail, tint: "coral", view: 1 },
   "/admin/bookings": { icon: Calendar, tint: "leaf", view: 4 },
   "/admin/tours": { icon: Compass, tint: "sky", view: 2 },
+  "/admin/winners": { icon: Trophy, tint: "pink", view: 5 },
   "/admin/offers": { icon: Sparkle, tint: "marigold", view: 3 },
   "/admin/hotels": { icon: Building, tint: "teal", view: 4 },
   "/admin/gallery": { icon: Picture, tint: "pink", view: 5 },

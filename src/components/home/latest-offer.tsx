@@ -1,15 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
+import { GiftPicture } from "@/components/offers/gift";
 import { ArrowUpRight } from "@/components/shell/icons";
 import { priceBasis, Was } from "@/components/tour/price";
 import { longDate } from "@/lib/dates";
 import { plural, rupees } from "@/lib/format";
-import { latestOffer, saving } from "@/lib/offers";
+import { giftFor, giftRule, latestOffer, saving, type Gift } from "@/lib/offers";
 import type { TourCard } from "@/lib/search";
 
 /** In the home banner: the newest offer from the admin panel, with the three tours that save the most. */
-export function LatestOffer({ offers, tours: all }: { offers: Parameters<typeof latestOffer>[0]; tours: TourCard[] }) {
+export function LatestOffer({ offers, tours: all }: { offers: (Parameters<typeof latestOffer>[0][number] & { gift: Gift | null })[]; tours: TourCard[] }) {
   const { offer, tours } = latestOffer(offers, all), top = saving(tours[0] ?? { listPaise: 0, salePaise: 0 });
+  const gift = tours[0] && giftFor(offers, tours[0].slug)?.gift;
   if (!tours.length) return null;
   return (
     <section aria-labelledby="latest-offer" className="mt-6 overflow-hidden rounded-[0.75rem_2.5rem_0.75rem_0.75rem] bg-abyss shadow-[0_24px_50px_-26px_rgb(20_10_60/0.6)]">
@@ -21,6 +23,13 @@ export function LatestOffer({ offers, tours: all }: { offers: Parameters<typeof 
         </div>
         <Link href={offer ? `/offers#${offer.slug}` : "/offers"} className="btn bg-ink text-white hover:brightness-125">{offer ? `See ${plural(tours.length, "tour")}` : "See offers"}<ArrowUpRight /></Link>
       </div>
+      {gift && (
+        <Link href="#gift" className="group flex items-center gap-3 bg-ink px-5 py-2 text-white focus-visible:-outline-offset-4 focus-visible:outline-marigold md:px-6">
+          <GiftPicture gift={gift} sizes="3rem" className="h-13 w-auto shrink-0 text-3xl" />
+          <span className="min-w-0 flex-1 text-sm leading-snug"><strong className="block text-base font-semibold text-marigold">Free {gift.name.toLowerCase()}{gift.left !== null && `, ${gift.left} left`}</strong>{giftRule(gift, rupees)}</span>
+          <ArrowUpRight className="shrink-0 rotate-90 text-xl transition-transform group-hover:translate-y-0.5" />
+        </Link>
+      )}
       <ul className="grid grid-cols-1 gap-x-4 gap-y-1 p-3 sm:grid-cols-3 md:p-4">
         {tours.slice(0, 3).map((t) => (
           <li key={t.slug} className="group relative flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-ion/8 sm:flex-col sm:items-stretch sm:gap-2">

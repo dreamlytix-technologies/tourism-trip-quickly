@@ -6,6 +6,7 @@ export type TourCard = {
   days: number; nights: number; listPaise: number; salePaise: number; image: string | null; categories: string[]; /** Names for `categories`, in the same order. */ categoryNames?: string[];
   stops: string[]; from: { name: string; code: string }; to: { name: string; code: string };
   hub: string; departures: string[]; featured: number | null; groupPrices: { people: number; paise: number }[];
+  /** A gift that one person booking this tour gets, while there are some left. */ gift?: string;
 };
 
 /** The kinds the site's own pages link to. Staff can rename them and add more: see getCategories. */

@@ -4,6 +4,7 @@ import { and, eq, inArray, ne } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { branch, session, user } from "@/db/schema";
@@ -16,6 +17,7 @@ import { clearLogins, mayTryLogin } from "@/lib/admin/login";
 import { line, problems, toPhone } from "@/lib/admin/fields";
 import { addDeparture, createTour, removeDeparture, saveDeparture, saveDetails, savePrices, setStatus } from "@/lib/admin/tours";
 import { saveTripStaff } from "@/lib/admin/trips";
+import { addWinner, drawWinner, giveWinner, removeWinner } from "@/lib/admin/winners";
 import { isAdmin, PASSWORD_MIN, Refused, type Person, type Result } from "@/lib/admin/types";
 import { auth } from "@/lib/auth";
 import { HINT } from "@/lib/traveller";
@@ -92,7 +94,15 @@ export const tripStaffSave = async (tour: number, start: string, _: Result, form
 
 export const enquirySave = async (id: number, _: Result, form: FormData) => act("staff", async (who) => { await saveEnquiryState(db(), who, number(id), form); revalidatePath("/admin"); return "Saved."; }, false);
 
-export const bookingSave = async (id: number, _: Result, form: FormData) => act("staff", async (who) => { await saveBookingState(db(), who, number(id), form); revalidatePath("/admin/bookings"); return form.get("status") ? "Saved. The traveller sees the new status in their account." : "Saved."; }, false);
+/** A confirmed booking can take a gift, so the public pages are refreshed too. That happens after staff have their answer, so they do not wait for it. */
+export const bookingSave = async (id: number, _: Result, form: FormData) => act("staff", async (who) => { await saveBookingState(db(), who, number(id), form); revalidatePath("/admin/bookings"); if (form.get("status")) after(() => revalidatePath("/", "layout")); return form.get("status") ? "Saved. The traveller sees the new status in their account." : "Saved."; }, false);
+
+/** Adding, drawing and removing change how many gifts are left, so the public pages follow, after the answer as above. */
+const winners = async (role: "staff" | "admin", work: (who: Person) => Promise<string>) => act(role, async (who) => { const ok = await work(who); revalidatePath("/admin/winners"); if (role === "admin") after(() => revalidatePath("/", "layout")); return ok; }, false);
+export const winnerGive = async (id: number, given: boolean, _: Result, _form: FormData) => winners("staff", async (who) => { await giveWinner(db(), who, number(id), z.boolean().parse(given)); return "Saved."; });
+export const winnerAdd = async (_: Result, form: FormData) => winners("admin", async (who) => `${await addWinner(db(), who, form)} is on the list.`);
+export const winnerDraw = async (offer: string, _: Result, _form: FormData) => winners("admin", async (who) => { const w = await drawWinner(db(), who, z.string().max(200).parse(offer)); return `The winner is ${w.name}, ${w.phone}.`; });
+export const winnerRemove = async (id: number, _: Result, _form: FormData) => winners("admin", async (who) => { await removeWinner(db(), who, number(id)); return "Removed."; });
 
 export async function contentSave(kind: string, id: string | null, _: Result, form: FormData): Promise<Result> {
   let added = "";

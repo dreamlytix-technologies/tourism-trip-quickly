@@ -6,7 +6,7 @@ import sharp from "sharp";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import * as schema from "@/db/schema";
 import { toPerson } from "@/lib/admin/access";
-import { removeContent, saveContent, startValue, CONTENT } from "@/lib/admin/content";
+import { removeContent, saveContent, startValue, CONTENT, getContent } from "@/lib/admin/content";
 import { dial, listEnquiries, saveEnquiryState } from "@/lib/admin/enquiries";
 import { fromPaise, picture, toLines, toPaise, toPhone } from "@/lib/admin/fields";
 import { clearLogins, LOGIN_LIMITS, mayTryLogin } from "@/lib/admin/login";
@@ -21,7 +21,7 @@ let db: ReturnType<typeof drizzle<typeof schema>>;
 // One database for the file, emptied before each test: building one takes over a second.
 beforeAll(async () => { db = drizzle(new PGlite(), { schema, casing: "snake_case" }); await migrate(db, { migrationsFolder: "drizzle" }); });
 beforeEach(async () => {
-  await db.execute(sql`truncate tour, departure, hotel, branch, offer, enquiry, audit, login_attempt restart identity cascade`);
+  await db.execute(sql`truncate tour, departure, hotel, branch, offer, winner, enquiry, audit, login_attempt restart identity cascade`);
   await db.delete(schema.category).where(notInArray(schema.category.slug, Object.keys(CATEGORIES)));
 });
 
@@ -141,6 +141,14 @@ describe("other content", () => {
     await saveDetails(db, staff, t, form({ ...details, categories: [], version: await version(t) }));
     await removeContent(db, staff, "categories", id);
     expect(await db.$count(schema.category)).toBe(9);
+  });
+  it("saves an offer's gift, and refuses numbers without one", async () => {
+    const o = { title: "T", summary: "S", tourSlugs: ["goa-9d"], giftGiven: "0" };
+    await expect(saveContent(db, admin, "offers", null, form({ ...o, giftPlaces: "20" }))).rejects.toMatchObject({ errors: { gift: expect.any(String) } });
+    await expect(saveContent(db, admin, "offers", null, form({ ...o, gift: "Trolley bag", giftPlaces: "20", giftGiven: "21" }))).rejects.toMatchObject({ errors: { giftGiven: expect.any(String) } });
+    const id = await saveContent(db, admin, "offers", null, form({ ...o, gift: "Trolley bag", giftPlaces: "20", giftMinPaise: "10,000" }));
+    expect(await getContent(db, "offers", id)).toMatchObject({ gift: "Trolley bag", giftPlaces: 20, giftGiven: 0, giftMinPaise: 1_000_000 });
+    expect(await getContent(db, "offers", await saveContent(db, admin, "offers", null, form(o)))).toMatchObject({ gift: null, giftPlaces: null, giftMinPaise: null });
   });
   it("checks offer dates", () => expect(saveContent(db, staff, "offers", null, form({ title: "T", summary: "S", startsOn: "2027-02-02", endsOn: "2027-02-01", tourSlugs: ["goa-9d"] }))).rejects.toMatchObject({ errors: { endsOn: expect.any(String) } }));
 });

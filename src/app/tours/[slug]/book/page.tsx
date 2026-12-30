@@ -5,13 +5,15 @@ import { notFound, redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import { book } from "@/app/account/actions";
 import { AdminForm } from "@/components/admin/form";
+import { GiftLine } from "@/components/offers/gift";
 import { Header } from "@/components/shell/header";
 import { Back } from "@/components/shell/icons";
 import { BookingFields } from "@/components/tour/booking-fields";
 import { howItStarts, length } from "@/components/tour/price";
 import { db } from "@/db/client";
 import { bookingsOf, dateRange, findBookable, MOST } from "@/lib/booking";
-import { getBranches, getTour } from "@/lib/queries";
+import { giftFor } from "@/lib/offers";
+import { getBranches, getOffers, getTour } from "@/lib/queries";
 import { TERMS } from "@/lib/terms";
 import { currentTraveller } from "@/lib/traveller";
 
@@ -21,7 +23,7 @@ export default async function BookPage({ params }: PageProps<"/tours/[slug]/book
   const [t, tour] = await Promise.all([getTour(slug), findBookable(db(), slug)]);
   if (!t || !tour) notFound();
   if (!who) redirect(`/tours/${t.slug}?login=book`);
-  const [branches, before] = await Promise.all([getBranches(), bookingsOf(db(), who.id)]), range = dateRange(), first = TERMS[t.terms].payment[0]!;
+  const [branches, before, offers] = await Promise.all([getBranches(), bookingsOf(db(), who.id), getOffers()]), offer = giftFor(offers, t.slug), range = dateRange(), first = TERMS[t.terms].payment[0]!;
   return (
     <>
       <Header />
@@ -32,6 +34,7 @@ export default async function BookPage({ params }: PageProps<"/tours/[slug]/book
           <h1 className="display mt-6 text-4xl md:text-5xl">Book {t.title}</h1>
           <p className="mt-3 text-lg">{length(t)}</p>
           <p className="text-haze">{howItStarts(t)}</p>
+          {offer?.gift && <div className="mt-5"><GiftLine gift={offer.gift} title={offer.title} /></div>}
           {t.peakNote && <p className="mt-4 text-sm text-haze">Prices are higher in peak season. We confirm the price for your date before you pay.</p>}
         </div>
         <div className="glass rounded-3xl p-5 sm:p-8">

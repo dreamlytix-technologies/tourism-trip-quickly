@@ -1,11 +1,11 @@
-import { eq } from "drizzle-orm";
+import { eq, isNull } from "drizzle-orm";
 import Link from "next/link";
 import { DetailsButton, MyDetails } from "@/components/admin/my-details";
 import { AdminMain, AdminNav } from "@/components/admin/nav";
 import { MyBranch } from "@/components/admin/parts";
 import { Logo } from "@/components/shell/logo";
 import { db } from "@/db/client";
-import { booking, branch, enquiry, user } from "@/db/schema";
+import { booking, branch, enquiry, user, winner } from "@/db/schema";
 import { pageFor } from "@/lib/admin/access";
 import { CONTENT } from "@/lib/admin/content";
 import { isAdmin } from "@/lib/admin/types";
@@ -15,12 +15,12 @@ import { showPhone } from "@/lib/site";
 import { signOut } from "../actions";
 
 export default async function Panel({ children }: { children: React.ReactNode }) {
-  const who = await pageFor(), [[at], fresh, asked] = await Promise.all([
+  const who = await pageFor(), [[at], fresh, asked, waiting] = await Promise.all([
     db().select({ name: branch.name, kind: branch.kind }).from(user).innerJoin(branch, eq(branch.slug, user.branch)).where(eq(user.id, who.id)),
-    db().$count(enquiry, eq(enquiry.status, "new")), db().$count(booking, eq(booking.status, "requested"))]);
+    db().$count(enquiry, eq(enquiry.status, "new")), db().$count(booking, eq(booking.status, "requested")), db().$count(winner, isNull(winner.givenAt))]);
   const showBranch = !!at || !isAdmin(who); // An admin made with the command has none until it is set under Office Staff.
   const groups = [
-    [{ href: "/admin", name: "Enquiries", count: fresh }, { href: "/admin/bookings", name: "Bookings", count: asked }, { href: "/admin/tours", name: "Tours" }],
+    [{ href: "/admin", name: "Enquiries", count: fresh }, { href: "/admin/bookings", name: "Bookings", count: asked }, { href: "/admin/tours", name: "Tours" }, { href: "/admin/winners", name: "Winners", count: waiting }],
     ...(isAdmin(who) ? [
       Object.entries(CONTENT).map(([k, c]) => ({ href: `/admin/${k}`, name: c.many })),
       [{ href: "/admin/staff", name: "Office Staff" }, { href: "/admin/log", name: "Change log" }],
@@ -29,7 +29,7 @@ export default async function Panel({ children }: { children: React.ReactNode })
   const email = realEmail(who.email), rows: [string, string][] = [
     ...(showBranch ? [["Branch", at?.name ?? "None yet"] as [string, string]] : []), ["Email", email ?? "None yet"], ["Mobile number", who.phone ? showPhone(who.phone) : "None yet"],
     ...(who.addedAt ? [["Added on", longDate(todayInIndia(new Date(who.addedAt)))] as [string, string]] : []),
-    ["Can use", isAdmin(who) ? "Everything, with prices and office staff" : "Enquiries, bookings and tours"],
+    ["Can use", isAdmin(who) ? "Everything, with prices and office staff" : "Enquiries, bookings, tours and winners"],
   ];
   return (
     <div className="flex-1 lg:grid lg:grid-cols-[15.5rem_1fr]">

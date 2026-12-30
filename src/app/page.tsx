@@ -4,6 +4,8 @@ import { Carousel, type Slide } from "@/components/home/carousel";
 import { Director } from "@/components/home/director";
 import { LatestOffer } from "@/components/home/latest-offer";
 import { Reviews } from "@/components/home/reviews";
+import { GiftPanel } from "@/components/offers/gift";
+import { Prime } from "@/components/offers/prime";
 import { Header } from "@/components/shell/header";
 import { ArrowUpRight, Building, Chat, Compass, GlobeIcon, Phone, Train } from "@/components/shell/icons";
 import { DepartureBoard } from "@/components/tour/departure-board";
@@ -13,6 +15,7 @@ import { TripTabs } from "@/components/tour/trip-tabs";
 import { Journey } from "@/components/world/journey";
 import { Stop } from "@/components/world/stop";
 import { rupees } from "@/lib/format";
+import { isLeft } from "@/lib/offers";
 import { isLarge } from "@/lib/photos";
 import { getBranches, getCategories, getOffers, getTestimonials, getTours } from "@/lib/queries";
 import { CATEGORIES, toursPage } from "@/lib/search";
@@ -31,6 +34,7 @@ export default async function Home() {
     const t = tours.find((x) => x.slug === slug), image = isLarge(t?.image ?? null) ? t!.image : null;
     return t && image ? [{ slug, title: t.title, region: t.region, facts: `${length(t)}. ${howItStarts(t)}.`, stops: [...new Set(t.stops)].filter((s) => s !== "Kolkata").join(", "), price: rupees(t.salePaise), basis: priceBasis(t), image, color }] : [];
   });
+  const gift = offers.findLast((o) => isLeft(o.gift)) ?? offers.findLast((o) => o.gift); // One that still has some, if there is one.
   const pick = (...slugs: string[]) => slugs.flatMap((slug) => tours.find((t) => t.slug === slug) ?? []);
   const dated = tours.filter((t) => t.departures.length).sort((a, b) => a.departures[0]!.localeCompare(b.departures[0]!)).slice(0, 6);
   const domestic = tours.filter((t) => t.region === "national"), abroad = tours.filter((t) => t.region === "international"), byTrain = tours.filter((t) => t.mode === "train");
@@ -92,6 +96,11 @@ export default async function Home() {
           </ul>
         </section>
 
+        <section id="gift" aria-label="Gifts and rewards" className={`wrap grid scroll-mt-20 gap-5 pb-16 md:pb-20 ${gift ? "lg:grid-cols-[1.45fr_1fr]" : ""}`}>
+          {gift && <GiftPanel offer={gift} href={`/offers#${gift.slug}`} />}
+          <Prime />
+        </section>
+
         {dated.length > 0 && (
           <section className="wrap pb-20" aria-labelledby="next">
             <div className="mb-8">
@@ -119,9 +128,9 @@ export default async function Home() {
 
         <Reviews quotes={quotes} find={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Trip Quickly Tourism, Dumdum, Kolkata")}`} />
 
-        {offers.length > 0 && (
+        {offers.some((o) => o !== gift) && (
           <section className="wrap grid gap-5 pb-16 md:pb-24" aria-label="Offers">
-            {offers.map((o) => (
+            {offers.filter((o) => o !== gift).map((o) => (
               <div key={o.slug} style={tint("coral")} className="tile flex flex-wrap items-center justify-between gap-6 rounded-[0.75rem_3.5rem_0.75rem_0.75rem] p-7 md:px-10 md:py-9">
                 <div>
                   <h2 className="display text-3xl md:text-4xl">{o.title}</h2>

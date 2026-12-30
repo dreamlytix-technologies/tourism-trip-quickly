@@ -47,3 +47,8 @@ test("questions get the right subject", () => {
   expect(ask("do I need a visa for dubai").tours![0]!.title).toBe("Dubai");
   expect(ask("2 male travellers in 2026").tours).toBeUndefined();
 });
+
+test("gifts are only promised while there is one", () => {
+  expect(ask("do I get a trolley bag").text).toContain("no gift offer running");
+  expect(answer([{ role: "user", text: "any free gift?" }], { ...facts, gift: { title: "Goodbye Offer", name: "Trolley bag", rule: "First 20 confirmed bookings", left: 7 } }).text).toContain("a free trolley bag. First 20 confirmed bookings, 7 left.");
+});

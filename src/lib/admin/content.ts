@@ -1,13 +1,14 @@
-import { asc, eq, getTableColumns, sql, type SQL } from "drizzle-orm";
+import { asc, eq, getTableColumns, inArray, sql, type SQL } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import * as s from "@/db/schema";
-import { longDate } from "@/lib/dates";
+import { longDate, todayInIndia } from "@/lib/dates";
 import { plural, rupees, slugify } from "@/lib/format";
 import { CATEGORIES } from "@/lib/search";
 import { changed, record } from "./audit";
-import { fromPaise, line, lines, maybeDate, money, phones, picture, whole } from "./fields";
+import { fromPaise, line, lines, maybeDate, maybeMoney, maybeWhole, money, optional, phones, picture, whole } from "./fields";
 import { isAdmin, Refused, type Db, type Person } from "./types";
+import { syncWinners } from "./winners";
 
 /** Simple content: each kind is described here once, and one list page, one form and one save serve them all. */
 export type Field = {
@@ -19,7 +20,7 @@ type Kind = {
   one: string; many: string; about: string; page: string; table: PgTable; order: SQL[]; fields: Field[];
   title: (r: Row) => string; note: (r: Row) => string;
   /** The field a new item's web name comes from. */
-  slugFrom?: string; check?: (r: Row) => Record<string, string> | null;
+  slugFrom?: string; /** Fills in what was left empty, before the check. */ fill?: (r: Row) => Row; check?: (r: Row) => Record<string, string> | null;
 };
 const short = (t: unknown, n = 90) => { const v = String(t ?? ""); return v.length > n ? `${v.slice(0, n).trimEnd()}…` : v; };
 const pictures = z.array(picture).max(60, "Use 60 photos or fewer.");
@@ -27,14 +28,26 @@ const position: Field = { name: "sort", label: "Position", kind: "number", rule:
 
 const make = {
   offers: {
-    one: "offer", many: "Offers", about: "Promotions on the Offers page. The discount itself is each tour's selling price.", page: "/offers", table: s.offer, order: [asc(s.offer.id)], slugFrom: "title",
-    title: (r) => String(r.title), note: (r) => `${plural((r.tourSlugs as string[]).length, "tour")}${r.endsOn ? `, ends ${longDate(String(r.endsOn))}` : ""}`,
-    check: (r) => (r.startsOn && r.endsOn && String(r.endsOn) < String(r.startsOn) ? { endsOn: "The end cannot be before the start." } : null),
+    one: "offer", many: "Offers", about: "Promotions and gifts, shown on the home page, the Offers page and each tour in them. The discount itself is each tour's selling price.", page: "/offers", table: s.offer, order: [asc(s.offer.id)], slugFrom: "title",
+    title: (r) => String(r.title), note: (r) => `${plural((r.tourSlugs as string[]).length, "tour")}${r.gift ? `, gift: ${r.gift}` : ""}${r.drawPrize ? ", lucky draw" : ""}${r.endsOn ? `, ends ${longDate(String(r.endsOn))}` : ""}`,
+    // Without a first day, every booking ever made would win.
+    fill: (r) => ((r.gift || r.drawPrize) && !r.startsOn ? { ...r, startsOn: todayInIndia() } : r),
+    check: (r): Record<string, string> | null => (r.startsOn && r.endsOn && String(r.endsOn) < String(r.startsOn) ? { endsOn: "The end cannot be before the start." }
+      : !r.gift && (r.giftPlaces || r.giftGiven || r.giftMinPaise) ? { gift: "Say what the gift is, or empty the gift boxes below." }
+      : r.giftPlaces && Number(r.giftGiven) > Number(r.giftPlaces) ? { giftGiven: "This is more than the number of gifts." }
+      : r.drawPlaces && !r.drawPrize ? { drawPrize: "Say what they win, or empty the next box." }
+      : r.drawPrize && !r.drawPlaces ? { drawPlaces: "Say how many people win." } : null),
     fields: [
       { name: "title", label: "Title", kind: "text", rule: line(80), wide: true },
       { name: "summary", label: "Description", kind: "long", rule: line(600), wide: true },
       { name: "startsOn", label: "First day", kind: "date", rule: maybeDate, optional: true, hint: "empty means now" },
       { name: "endsOn", label: "Last day", kind: "date", rule: maybeDate, optional: true, hint: "empty means no end" },
+      { name: "gift", label: "Gift with a booking", kind: "text", rule: optional(40), optional: true, hint: "for example Trolley bag" },
+      { name: "giftPlaces", label: "Only for the first", kind: "number", rule: maybeWhole(1, 9999), optional: true, hint: "confirmed bookings; empty means every booking" },
+      { name: "giftMinPaise", label: "Smallest booking, ₹", kind: "money", rule: maybeMoney, optional: true, hint: "for the whole group" },
+      { name: "giftGiven", label: "Given to people not on the Winners page", kind: "number", rule: z.preprocess((v) => v || "0", whole(0, 9999)), start: "0", hint: "usually 0" },
+      { name: "drawPrize", label: "Lucky draw prize", kind: "text", rule: optional(80), optional: true, hint: "on the website, only winners see it" },
+      { name: "drawPlaces", label: "People who win the draw", kind: "number", rule: maybeWhole(1, 99), optional: true },
       { name: "tourSlugs", label: "Tours in this offer", kind: "tours", rule: z.array(z.string().max(120)).min(1, "Choose at least one tour."), wide: true },
     ],
   },
@@ -106,7 +119,7 @@ const check = (k: Kind, row: Row) => { const bad = k.check?.(row); if (bad) thro
 const moneyFields = (k: Kind) => k.fields.filter((f) => f.kind === "money").map((f) => f.name);
 
 export async function saveContent(db: Db, who: Person, key: ContentKey, id: string | null, form: FormData): Promise<string> {
-  const k = CONTENT[key], input = read(k, who, form), values = (v: Row) => v as never;
+  const k = CONTENT[key], typed = read(k, who, form), input = k.fill?.(typed) ?? typed, values = (v: Row) => v as never;
   return db.transaction(async (tx) => {
     if (id !== null) {
       const [old] = (await tx.select().from(k.table).where(eq(keyOf(k), typedKey(k, id))).for("update")) as Row[];
@@ -117,9 +130,10 @@ export async function saveContent(db: Db, who: Person, key: ContentKey, id: stri
       await tx.update(k.table).set(values(input)).where(eq(keyOf(k), typedKey(k, id)));
       const prices = Object.fromEntries(Object.entries(diff).filter(([n]) => moneyFields(k).includes(n)));
       await record(tx, who, Object.keys(prices).length ? "prices" : key, `Changed the ${k.one} ${k.title(row)}`, { link: `/admin/${key}/${id}`, changes: prices });
+      if (key === "offers") await syncWinners(tx);
       return id;
     }
-    const row: Row = { ...Object.fromEntries(moneyFields(k).map((n) => [n, 0])), ...input };
+    const row: Row = { ...Object.fromEntries(moneyFields(k).filter((n) => columns(k)[n]!.notNull).map((n) => [n, 0])), ...input };
     check(k, row);
     const base = k.slugFrom ? slugify(String(row[k.slugFrom])) || k.one.replace(/\W/g, "-") : "";
     for (let n = 1; ; n++) {
@@ -127,6 +141,7 @@ export async function saveContent(db: Db, who: Person, key: ContentKey, id: stri
       const [added] = (await tx.insert(k.table).values(values(row)).onConflictDoNothing().returning()) as Row[];
       if (!added) continue;
       await record(tx, who, key, `Added the ${k.one} ${k.title(added)}`, { link: `/admin/${key}/${idOf(added)}` });
+      if (key === "offers") await syncWinners(tx);
       return idOf(added);
     }
   });
@@ -140,6 +155,10 @@ export async function removeContent(db: Db, who: Person, key: ContentKey, id: st
     if (key === "categories") {
       const used = await tx.$count(s.tour, sql`${s.tour.categories} @> ${JSON.stringify([id])}::jsonb`);
       if (used) throw new Refused(`${plural(used, "tour")} still ${used === 1 ? "uses" : "use"} this. Take it off ${used === 1 ? "that tour" : "those tours"} first.`);
+    }
+    if (key === "offers") {
+      const won = await tx.$count(s.winner, inArray(s.winner.offerSlug, tx.select({ slug: s.offer.slug }).from(s.offer).where(eq(s.offer.id, typedKey(k, id) as number))));
+      if (won) throw new Refused(`${plural(won, "person has", "people have")} won something in this offer, so it stays for your records. To end it, set its last day.`);
     }
     const [old] = (await tx.delete(k.table).where(eq(keyOf(k), typedKey(k, id))).returning()) as Row[];
     if (old) await record(tx, who, key, `Removed the ${k.one} ${k.title(old)}`);

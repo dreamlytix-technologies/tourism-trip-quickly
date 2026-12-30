@@ -24,7 +24,7 @@ export default async function Staff() {
     .leftJoin(account, and(eq(account.userId, user.id), eq(account.providerId, "credential"), isNotNull(account.password))).where(inArray(user.role, ["staff", "admin"])).orderBy(asc(user.name));
   return (
     <>
-      <Title action={<PopupButton id="person" className="btn btn-main">Add a person</PopupButton>} note="Office staff see enquiries, bookings and trips. Admins see and change everything.">Office Staff</Title>
+      <Title action={<PopupButton id="person" className="btn btn-main">Add a person</PopupButton>} note="Office staff see enquiries, bookings, trips and winners. Admins see and change everything.">Office Staff</Title>
       <DataTable label="Office Staff table" columns={COLUMNS} last="Actions" rows={people.map((p) => {
           const email = realEmail(p.email), place = at(p.branch), role = p.role === "admin" ? "Admin" : "Office Staff";
           return {

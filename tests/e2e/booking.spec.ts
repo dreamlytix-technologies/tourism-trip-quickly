@@ -130,7 +130,7 @@ test("staff confirm the booking and the traveller sees it", async ({ browser }) 
   await admin.setViewportSize({ width: 1280, height: 800 });
   const next = card.getByRole("cell").last().getByRole("button"), note = card.getByLabel("Office Staff note");
   const status = () => expect.poll(async () => (await db.query(`select status from booking where name = $1`, [NAME])).rows[0].status);
-  const open = async (list: string) => { await admin.getByRole("navigation", { name: "Booking lists" }).getByRole("link", { name: list }).click(); await expect(card).toHaveCount(1); };
+  const open = async (list: string) => { const tab = admin.getByRole("navigation", { name: "Booking lists" }).getByRole("link", { name: list }); await tab.click(); await expect(tab).toHaveAttribute("aria-current", "page"); /* The old list can hold the same row. */ await expect(card).toHaveCount(1); };
   await expect(card.getByRole("combobox")).toHaveCount(0);
   await expect(card.getByRole("link", { name: /WhatsApp|Email/ })).toHaveCount(0);
   await expect(admin.getByRole("searchbox")).toHaveCount(0);

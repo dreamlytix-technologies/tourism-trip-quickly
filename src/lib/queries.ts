@@ -1,9 +1,10 @@
-import { and, asc, eq, gt } from "drizzle-orm";
+import { and, asc, eq, gt, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { todayInIndia, upcoming } from "./dates";
+import { giftFor, giftOf } from "./offers";
 import { findPlace } from "./places";
 import type { TourCard } from "./search";
 
@@ -33,8 +34,8 @@ const named = (rows: { slug: string; name: string }[]) => Object.fromEntries(row
 /** Kinds of trip in menu order: slug to name. */
 export const getCategories = cache(async () => named((await tourRows())[2]));
 export const getTours = cache(async (): Promise<TourCard[]> => {
-  const [tours, departures, kinds] = await tourRows(), names = named(kinds);
-  return tours.map((t) => toCard(t, departures, names)).sort((a, b) => (a.featured ?? 999) - (b.featured ?? 999) || a.salePaise - b.salePaise);
+  const [[tours, departures, kinds], offers] = await Promise.all([tourRows(), getOffers().catch(() => [])]), names = named(kinds);
+  return tours.map((t) => { const g = giftFor(offers, t.slug)?.gift; return { ...toCard(t, departures, names), ...(g && t.salePaise >= (g.minPaise ?? 0) && { gift: g.name }) }; }).sort((a, b) => (a.featured ?? 999) - (b.featured ?? 999) || a.salePaise - b.salePaise);
 });
 
 export const getTour = cache(async (slug: string) => {
@@ -53,11 +54,14 @@ export const findRedirect = async (oldSlug: string) => {
   const [r] = await db().select({ slug: s.tour.slug }).from(s.tourRedirect).innerJoin(s.tour, eq(s.tour.id, s.tourRedirect.tourId)).where(eq(s.tourRedirect.oldSlug, oldSlug)).limit(1);
   return r?.slug ?? null;
 };
-export const getOffers = async () => {
-  const offers = await db().select().from(s.offer).orderBy(asc(s.offer.id));
-  const today = todayInIndia();
-  return offers.filter((o) => (!o.startsOn || o.startsOn <= today) && (!o.endsOn || o.endsOn >= today));
-};
+/** Offers running today. A limited gift comes with how many are left. */
+export const getOffers = cache(async () => {
+  const today = todayInIndia(), [all, won] = await Promise.all([
+    db().select().from(s.offer).orderBy(asc(s.offer.id)),
+    db().select({ slug: s.winner.offerSlug, n: sql<number>`count(*)::int` }).from(s.winner).where(eq(s.winner.kind, "gift")).groupBy(s.winner.offerSlug),
+  ]);
+  return all.filter((o) => (!o.startsOn || o.startsOn <= today) && (!o.endsOn || o.endsOn >= today)).map((o) => ({ ...o, gift: giftOf(o, won.find((w) => w.slug === o.slug)?.n ?? 0) }));
+});
 /** A hotel without a rate yet is not shown. */
 export const getHotels = unstable_cache(() => db().select().from(s.hotel).where(gt(s.hotel.salePaise, 0)).orderBy(asc(s.hotel.city), asc(s.hotel.salePaise)), ["hotels"], { revalidate: 300, tags: ["content"] });
 export const getAlbums = () => db().select().from(s.galleryAlbum).orderBy(asc(s.galleryAlbum.id));

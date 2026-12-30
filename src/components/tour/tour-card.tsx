@@ -4,7 +4,7 @@ import { shortDate } from "@/lib/dates";
 import { rupees } from "@/lib/format";
 import type { TourCard as Tour } from "@/lib/search";
 import { tint, tourKind } from "@/lib/tints";
-import { Calendar, Clock, Pin } from "../shell/icons";
+import { Calendar, Clock, GiftBox, Pin } from "../shell/icons";
 import { howItStarts, length, priceBasis, Was } from "./price";
 
 export function TourCard({ tour: t, as: H = "h3", eager }: { tour: Tour; as?: "h2" | "h3"; eager?: boolean }) {
@@ -23,6 +23,7 @@ export function TourCard({ tour: t, as: H = "h3", eager }: { tour: Tour; as?: "h
         {save >= 5 && (
           <span className="absolute top-3 right-3 rounded-full border border-white/20 bg-[#060913]/80 px-2.5 py-1 text-[0.8125rem] font-semibold text-[#f4f6fc] tabular-nums backdrop-blur-md">Save {save}%</span>
         )}
+        {t.gift && <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-marigold px-3 py-1 text-[0.8125rem] font-semibold text-ink shadow-sm"><GiftBox />Free {t.gift.toLowerCase()}</span>}
       </div>
       <div className="flex flex-1 flex-col px-5 pt-4 pb-5">
         <div className="flex items-start justify-between gap-4">

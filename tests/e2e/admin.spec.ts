@@ -51,6 +51,9 @@ test("someone signed in goes straight in from Staff login, and the panel stays l
 test.afterAll(async () => {
   const { rows } = await db.query(`delete from tour where title like $1 returning image`, [`Zz Test ${run}%`]);
   for (const { image } of rows) if (image?.startsWith("/uploads/")) await rm(`.${image}`, { force: true });
+  await db.query(`delete from winner where offer_title like $1 or name like $1`, [`Zz Test ${run}%`]);
+  await db.query(`delete from offer where title like $1`, [`Zz Test ${run}%`]);
+  await db.query(`delete from booking where name like $1`, [`Zz Test ${run}%`]);
   await db.query(`delete from branch where name like $1`, [`Zz Test ${run}%`]);
   await db.query(`delete from enquiry where name like $1`, [`Zz Test ${run}%`]);
   for (const q of CLEAN) await db.query(q, [Object.values(PHONE).map((n) => `91${n}`)]);
@@ -141,7 +144,7 @@ test("people change their own password, and an admin can set a new email and pas
   await me.context().close();
 });
 
-test("an admin adds a staff member, who sees only enquiries, bookings and tours", async ({ browser }) => {
+test("an admin adds a staff member, who sees only enquiries, bookings, tours and winners", async ({ browser }) => {
   await admin.goto("/admin/staff");
   await admin.getByRole("button", { name: "Add a person" }).click();
   const add = admin.getByRole("dialog", { name: "Add a person" });
@@ -172,7 +175,7 @@ test("an admin adds a staff member, who sees only enquiries, bookings and tours"
   await expect(add.getByText("can now use Staff login")).toBeVisible();
   staff = await signIn(browser, PHONE.staff, FIRST);
   await expect(staff.getByRole("link", { name: "Tours", exact: true })).toBeVisible();
-  await expect(staff.getByRole("navigation", { name: "Admin" }).getByRole("link")).toHaveText([/^Enquiries/, /^Bookings/, /^Tours/]);
+  await expect(staff.getByRole("navigation", { name: "Admin" }).getByRole("link")).toHaveText([/^Enquiries/, /^Bookings/, /^Tours/, /^Winners/]);
   for (const path of ["/admin/staff", "/admin/log", "/admin/tours/new", "/admin/tours/1", "/admin/hotels", "/admin/hotels/1", "/admin/branches/new"]) { await staff.goto(path); await expect(staff).toHaveURL(/\/admin$/); }
 });
 
@@ -261,11 +264,93 @@ test("archiving takes the tour off the site and the log tells the story", async 
   await expect(admin.getByText("Test Staff").first()).toBeVisible();
 });
 
+test("an offer's gift shows on the site, and each confirmed booking takes one", async ({ page }) => {
+  await admin.goto("/admin/offers");
+  await admin.getByRole("button", { name: "Add an offer" }).click();
+  const pop = admin.getByRole("dialog", { name: "Add an offer" });
+  await pop.getByLabel("Title").fill(TITLE);
+  await pop.getByLabel("Description").fill("A test offer");
+  await pop.getByLabel("Only for the first").fill("3");
+  await pop.getByLabel("Goa, 9 days").check();
+  await pop.getByRole("button", { name: "Add offer" }).click();
+  await expect(pop.getByText("Say what the gift is")).toBeVisible();
+  await pop.getByLabel("Gift with a booking").fill("Trolley bag");
+  await pop.getByLabel("Smallest booking").fill("20,000");
+  await pop.getByLabel("Given to people not on the Winners page").fill("1");
+  await pop.getByLabel("Lucky draw prize").fill("Dinner for two");
+  await pop.getByLabel("People who win the draw").fill("1");
+  await pop.getByRole("button", { name: "Add offer" }).click();
+  await expect(admin.getByText("Added. The website is up to date.")).toBeVisible();
+  const left = (n: number) => expect(async () => { // The site follows a moment after the save.
+    for (const path of n ? ["/", "/offers"] : ["/offers"]) { await page.goto(path); await expect(page.getByText(`${n} of 3 left`), path).toBeVisible({ timeout: 1000 }); }
+    await page.goto("/tours/goa-9d");
+    await expect(page.getByText(`${TITLE}.`)).toHaveCount(n ? 1 : 0, { timeout: 1000 }); // Once they are gone, another offer may still have some.
+    if (n) await expect(page.getByText(`Free trolley bag, ${n} left`)).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 12_000 });
+  await left(2);
+  await page.goto("/tours/kashmir-10d");
+  await expect(page.getByText(`${TITLE}.`)).toHaveCount(0);
+  // Goa is ₹12,990 a person: the booking for one is too small to earn a gift.
+  for (const [n, people] of [[1, 2], [2, 1], [3, 5]] as const) await db.query(`insert into booking (submission_id, tour_id, tour_slug, tour_title, days, depart_on, date_open, travellers, price_paise, name, phone) values (gen_random_uuid(), 1, 'goa-9d', 'Goa', 9, current_date + 40, false, $1, 1299000, $2, '9876543210')`, [people, `${TITLE} ${n}`]);
+  for (const [n, then] of [[1, 1], [2, 1], [3, 0]] as const) {
+    await admin.goto("/admin/bookings");
+    await admin.getByRole("row").filter({ hasText: `${TITLE} ${n}` }).last().getByRole("button", { name: /^Confirm/ }).click();
+    await expect.poll(async () => (await db.query(`select status from booking where name = $1`, [`${TITLE} ${n}`])).rows[0].status).toBe("confirmed");
+    await left(then);
+  }
+  await page.goto("/offers");
+  await expect(page.getByRole("heading", { name: "Every trolley bag has been claimed" })).toBeVisible();
+});
+
+test("winners: staff hand over gifts, an admin draws and adds people", async () => {
+  const row = (p: Page, n: string) => p.getByRole("table").getByRole("row").filter({ hasText: n }), offer = (p: Page) => p.getByRole("list", { name: "Offers with prizes" }).getByRole("listitem").filter({ hasText: TITLE });
+  await staff.goto("/admin/winners");
+  await expect(offer(staff).getByText("3 won, 1 given, 0 left")).toBeVisible(); // One was typed in as given.
+  for (const name of ["Draw a winner", "Add a winner", "Remove"]) await expect(staff.getByRole("button", { name })).toHaveCount(0);
+  await expect(row(staff, `${TITLE} 2`).getByRole("cell").nth(1).getByText(TITLE)).toHaveCount(0); // Too small, though another offer may have a gift for it.
+  await row(staff, `${TITLE} 1`).getByRole("button", { name: /^Mark as given/ }).click();
+  await expect(row(staff, `${TITLE} 1`)).toHaveCount(0);
+  await expect(offer(staff).getByText("3 won, 2 given, 0 left")).toBeVisible();
+  await staff.getByRole("navigation", { name: "Winner lists" }).getByRole("link", { name: /Given/ }).click();
+  await expect(row(staff, `${TITLE} 1`).getByText("by Test Staff")).toBeVisible();
+
+  await admin.goto("/admin/winners");
+  await expect(offer(admin).getByText("0 of 1 picked, 1 person in the draw")).toBeVisible(); // All three bookings have one number.
+  admin.once("dialog", (d) => d.accept());
+  await offer(admin).getByRole("button", { name: /^Draw a winner/ }).click();
+  await expect(offer(admin).getByText(`The winner is ${TITLE}`)).toBeVisible();
+  await expect(offer(admin).getByText("1 of 1 picked, 0 people in the draw")).toBeVisible();
+  await expect(offer(admin).getByRole("button", { name: /^Draw a winner/ })).toHaveCount(0);
+
+  await admin.getByRole("button", { name: "Add a winner" }).click();
+  const pop = admin.getByRole("dialog", { name: "Add a winner" });
+  await pop.getByLabel("Prize").selectOption({ label: `Trolley bag, ${TITLE}` });
+  await pop.getByLabel("Name").fill(`${TITLE} by hand`);
+  await pop.getByLabel("Mobile number").fill("98765 43999");
+  await pop.getByRole("button", { name: "Add winner" }).click();
+  await expect(pop.getByText("Every one of these has been won.")).toBeVisible();
+  await db.query(`update offer set gift_places = 4 where title = $1`, [TITLE]);
+  await pop.getByRole("button", { name: "Add winner" }).click();
+  await expect(pop.getByText("is on the list.")).toBeVisible();
+  await admin.goto("/admin/winners");
+  admin.once("dialog", (d) => d.accept());
+  await row(admin, `${TITLE} by hand`).getByRole("button", { name: /^Remove/ }).click();
+  await expect(row(admin, `${TITLE} by hand`)).toHaveCount(0);
+
+  const remove = async () => { await admin.goto("/admin/offers"); await admin.getByRole("link", { name: TITLE }).click(); admin.once("dialog", (d) => d.accept()); await admin.getByRole("button", { name: "Remove this offer" }).click(); };
+  await remove();
+  await expect(admin.getByText("so it stays for your records")).toBeVisible();
+  await db.query(`delete from winner where offer_title = $1 or name like $1 || '%'`, [TITLE]);
+  await db.query(`delete from booking where name like $1`, [`${TITLE}%`]);
+  await remove();
+  await expect(admin).toHaveURL(/\/admin\/offers$/);
+});
+
 test("an enquiry reaches the inbox and moves along", async () => {
   await db.query(`insert into enquiry (submission_id, name, phone, source, ip_hash, subject, travellers, branch) values (gen_random_uuid(), $1, '9876543210', '/contact', 'x', 'Goa, 5 days', 3, 'Howrah')`, [TITLE]);
   await staff.goto("/admin");
   const row = staff.getByRole("row").filter({ hasText: TITLE }), next = row.getByRole("cell").last().getByRole("button"), note = row.getByLabel("Office Staff note");
-  const open = async (list: string) => { await staff.getByRole("navigation", { name: "Enquiry lists" }).getByRole("link", { name: list }).click(); await expect(row).toHaveCount(1); };
+  const open = async (list: string) => { const tab = staff.getByRole("navigation", { name: "Enquiry lists" }).getByRole("link", { name: list }); await tab.click(); await expect(tab).toHaveAttribute("aria-current", "page"); /* The old list can hold the same row. */ await expect(row).toHaveCount(1); };
   await expect(staff.getByRole("columnheader")).toHaveText(["Customer", "Received & branch", "About", "Message", "Office Staff note and next step"]);
   await expect(row.getByRole("cell").nth(1)).toHaveText(/(am|pm)Howrah$/);
   await expect(row.getByRole("cell").nth(2)).toHaveText(/Goa, 5 days3 people$/);
@@ -382,7 +467,7 @@ test("staff see who is on the current, upcoming and past trips, and who is in ch
 });
 
 test("every list page has its tabs in the slim band, and no tab is cut off", async () => {
-  for (const [page, path, label, names] of [[staff, "/admin", "Enquiry lists", [/New/, /Contacted/, /Closed/]], [staff, "/admin/bookings", "Booking lists", [/To confirm/, /Confirmed/, /Cancelled/]], [staff, "/admin/tours", "Tour lists", [/Current/, /Upcoming/, /Past/]], [admin, "/admin/tours", "Tour lists", [/All tours/, /Current/, /Upcoming/, /Past/]]] as const) {
+  for (const [page, path, label, names] of [[staff, "/admin", "Enquiry lists", [/New/, /Contacted/, /Closed/]], [staff, "/admin/bookings", "Booking lists", [/To confirm/, /Confirmed/, /Cancelled/]], [staff, "/admin/winners", "Winner lists", [/To give/, /Given/]], [staff, "/admin/tours", "Tour lists", [/Current/, /Upcoming/, /Past/]], [admin, "/admin/tours", "Tour lists", [/All tours/, /Current/, /Upcoming/, /Past/]]] as const) {
     await page.goto(path);
     const band = page.getByRole("main").locator("header"), tabs = band.getByRole("navigation", { name: label }).getByRole("link");
     await expect(tabs).toHaveText([...names]);
@@ -437,7 +522,7 @@ test("staff always see their branch, and an admin can change it", async () => {
 });
 
 test("the icon beside your name shows your details", async () => {
-  for (const [page, role, can] of [[admin, "Admin", /prices and office staff/], [staff, "Office Staff", /bookings and tours/]] as const) for (const width of [1280, 375]) {
+  for (const [page, role, can] of [[admin, "Admin", /prices and office staff/], [staff, "Office Staff", /bookings, tours and winners/]] as const) for (const width of [1280, 375]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/admin");
     const icon = page.getByRole("button", { name: "Your details" }), box = page.getByRole("dialog", { name: page === admin ? "Test Admin" : "Test Staff" });
@@ -464,7 +549,7 @@ test("testimonials and an account page are not in the admin panel", async () => 
 
 test("every page is accessible and fits a phone", async () => {
   test.setTimeout(90_000);
-  const paths = ["/admin", "/admin/bookings", "/admin/tours", tourUrl, "/admin/tours/new", "/admin/hotels", "/admin/hotels/1", "/admin/offers/1", "/admin/gallery/1", "/admin/branches/1", "/admin/categories/batch", "/admin/staff", "/admin/log"];
+  const paths = ["/admin", "/admin/bookings", "/admin/winners", "/admin/winners?list=given", "/admin/tours", tourUrl, "/admin/tours/new", "/admin/hotels", "/admin/hotels/1", "/admin/offers/1", "/admin/gallery/1", "/admin/branches/1", "/admin/categories/batch", "/admin/staff", "/admin/log"];
   await Promise.all(([[375, "light"], [1280, "dark"]] as const).map(async ([width, colorScheme]) => {
     const page = await admin.context().newPage();
     await page.setViewportSize({ width, height: 800 });

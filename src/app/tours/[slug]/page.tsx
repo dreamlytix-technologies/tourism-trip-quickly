@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EnquiryForm } from "@/components/enquiry-form";
+import { GiftLine } from "@/components/offers/gift";
 import { Header } from "@/components/shell/header";
 import { Onward } from "@/components/shell/onward";
 import { Back, Check, Close } from "@/components/shell/icons";
@@ -15,7 +16,8 @@ import { TermsTables } from "@/components/tour/terms-tables";
 import { longDate } from "@/lib/dates";
 import { rupees } from "@/lib/format";
 import { creditFor, isLarge } from "@/lib/photos";
-import { getBranches, getTour, getTours } from "@/lib/queries";
+import { giftFor } from "@/lib/offers";
+import { getBranches, getOffers, getTour, getTours } from "@/lib/queries";
 import { askAbout } from "@/lib/site";
 import { tint, tourKind } from "@/lib/tints";
 import { JsonLd, touristTrip } from "@/lib/structured-data";
@@ -35,7 +37,7 @@ export async function generateMetadata({ params }: PageProps<"/tours/[slug]">): 
 export default async function TourPage({ params }: PageProps<"/tours/[slug]">) {
   const t = await getTour((await params).slug);
   if (!t) notFound();
-  const [all, branches] = await Promise.all([getTours(), getBranches()]);
+  const [all, branches, offers] = await Promise.all([getTours(), getBranches(), getOffers()]), offer = giftFor(offers, t.slug);
   const near = all.filter((x) => x.slug !== t.slug && (x.hub === t.hub || x.categories.some((c) => c !== "durga-puja-offer" && c !== "honeymoon" && t.categories.includes(c))))
     .sort((a, b) => Number(b.hub === t.hub) - Number(a.hub === t.hub)).slice(0, 3);
   const ask = askAbout(t.title, t.days), photo = creditFor(t.image), kind = tourKind(t);
@@ -68,6 +70,7 @@ export default async function TourPage({ params }: PageProps<"/tours/[slug]">) {
                 <a href="#enquire" className="btn btn-line">Send an enquiry</a>
               </div>
             </div>
+            {offer?.gift && <div className="mt-4 w-fit max-w-full"><GiftLine gift={offer.gift} title={offer.title} /></div>}
             {photo && <p className="mt-4 text-sm text-haze">Photo: {photo.place}, by {photo.author || "unknown author"}, <Link href="/credits" className="link">{photo.license}</Link></p>}
           </div>
         </section>

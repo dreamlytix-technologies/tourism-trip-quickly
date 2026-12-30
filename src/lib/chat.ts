@@ -16,6 +16,7 @@ export type ChatFacts = {
   tours: TourCard[];
   branches: { name: string; address: string; phones: { number: string }[] }[];
   hotels: { city: string; salePaise: number }[];
+  /** The gift running now, if there is one. */ gift?: { title: string; name: string; rule: string; left: number | null };
 };
 
 export const STARTERS = ["Mountains", "Beaches", "Temples", "Surprise me"] as const;
@@ -129,6 +130,9 @@ const TOPICS: { when: RegExp; tours?: true; say: (f: ChatFacts) => ChatReply }[]
   { when: /\b(cancel(led|lation|ling)?|refunds?)\b/, say: () => ({ text: `On our standard terms: ${TERMS.standard.cancel.map((c) => `${c.when.toLowerCase()}, the fee is ${c.fee}`).join("; ")}. ${TERMS.standard.cancelNote} A few tours have their own terms, shown on the tour page.`, links: [page("Payment and cancellation", "/cancellation")] }) },
   { when: /\b(pay|payments?|paying|instal?lments?|emi|advance|deposit)\b/, say: () => ({ text: `On our standard terms you pay in ${TERMS.standard.payment.length} parts: ${TERMS.standard.payment.map((p) => `${p.pay} ${p.when.toLowerCase()}`).join(", ")}. A few tours have their own terms, shown on the tour page.`, links: [page("Payment and cancellation", "/cancellation")], chips: ["Can I cancel?", "Show me offers"] }) },
   { when: /\b(hotels?|rooms?|resorts?)\b/, say: (f) => (f.hotels.length ? { text: `Tours come with a hotel. We also have ${plural(f.hotels.length, "hotel")} in ${[...new Set(f.hotels.map((h) => h.city))].join(" and ")} you can ask for on their own, from ${rupees(Math.min(...f.hotels.map((h) => h.salePaise)))} a night plus tax.`, links: [page("See the hotels", "/hotels"), ask("Hello Trip Quickly, I want to check hotel rooms.")] } : { text: "Tours come with a hotel. For a room on its own, ask our team.", links: [ask("Hello Trip Quickly, I want to check hotel rooms.")] }) },
+  { when: /\b(gifts?|trolley|suitcase|prizes?|rewards?|prime tourist|lucky draw)\b/, say: (f) => ({
+    text: `${f.gift ? `${f.gift.title}: a free ${f.gift.name.toLowerCase()}. ${f.gift.rule}${f.gift.left === null ? "" : `, ${f.gift.left} left`}.` : "There is no gift offer running right now."} Prime Tourists get one international tour free after 10 tours with us.`,
+    links: [page("See gifts and offers", "/offers"), ask("Hello Trip Quickly, I want to know about your gifts.")] }) },
   { when: /\b(offers?|discounts?|deals?|puja|sale)\b/, say: (f) => {
     const cut = f.tours.filter((t) => t.categories.includes("durga-puja-offer") && t.listPaise > t.salePaise).sort((a, b) => a.salePaise - b.salePaise);
     return cut.length ? { text: `${plural(cut.length, "tour")} have a reduced price in our Puja specials. The lower price is already on each tour, so there is no code to enter.`, tours: cut.slice(0, SHOWN).map(card), links: [page("See all offers", "/offers")] } : { text: "Any reduced prices are on the Offers page.", links: [page("See offers", "/offers")] };
